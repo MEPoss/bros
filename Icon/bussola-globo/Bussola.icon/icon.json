@@ -1,0 +1,110 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "linear-gradient": [
+          "srgb:0.10,0.10,0.11,1",
+          "srgb:0,0,0,1"
+        ]
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.04,0.04,0.045,1",
+          "srgb:0,0,0,1"
+        ]
+      }
+    }
+  ],
+  "groups": [
+    {
+      "blur-material": 0.1,
+      "name": "Ago",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "ago-nord.svg",
+          "name": "ago-nord"
+        },
+        {
+          "glass": true,
+          "image-name": "ago-sud.svg",
+          "name": "ago-sud"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.8
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.75
+      }
+    },
+    {
+      "name": "Griglia",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "griglia.svg",
+          "name": "griglia"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.4
+      }
+    },
+    {
+      "name": "Sfera",
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "sfera.svg",
+          "name": "sfera"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Fondo",
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "fondo.svg",
+          "name": "fondo"
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

@@ -225,14 +225,13 @@ if [ "$CONFIG" = "release" ]; then
   strip -x "$APP/Contents/MacOS/$NAME"
 fi
 
-# The icon, drawn fresh each time — it is thirty lines of Swift, not an asset
-# to keep in step with anything.
-ICONSET="build/AppIcon.iconset"
+# Bros's own icon: an Icon Composer document (Icon/bussola-globo/genera.py
+# writes it) and the flat .icns made from it (Icon/bussola-globo/icns.sh).
+# Search's, drawn by Icon/icon.swift, is no longer used here.
 ICONDOC="build/AppIcon.icon"
-rm -rf "$ICONSET" "$ICONDOC"
-SEARCH_DEV=1 swift Icon/icon.swift "$ICONSET" "$ICONDOC" > /dev/null
-iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
-rm -rf "$ICONSET"
+rm -rf "$ICONDOC"
+cp -R Icon/bussola-globo/Bussola.icon "$ICONDOC"
+cp Icon/bussola-globo/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # macOS 26's Dark, Clear and Tinted Dock styles read the icon from an asset
 # catalog compiled from the Icon Composer document; without one the Dock
 # darkens the flat image and the mark goes black on black (#337). actool
