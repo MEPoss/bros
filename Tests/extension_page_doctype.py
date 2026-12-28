@@ -3,7 +3,7 @@
 renders in standards mode — in a hidden probe, without the network.
 
 Build first (`./build.sh`), then `python3 Tests/extension_page_doctype.py`. A
-copy of build/Bros.app under a bundle id of its own, hidden, in a world of
+copy of build/Pathfinder.app under a bundle id of its own, hidden, in a world of
 its own; the copy, its WebKit folders and the world are removed afterwards.
 
 Search writes `<script src="/search-shim.js">` into every page an extension
@@ -68,8 +68,8 @@ CHECK = """JSON.stringify({
 
 
 def probe_copy():
-    app = work / "Bros.app"
-    shutil.copytree(Path(sv.ROOT, "build", "Bros.app"), app, symlinks=True)
+    app = work / "Pathfinder.app"
+    shutil.copytree(Path(sv.ROOT, "build", "Pathfinder.app"), app, symlinks=True)
     subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {BUNDLE}", str(app / "Contents/Info.plist")], check=True)
     (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)
     subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(Path(sv.ROOT, "Search.entitlements")), "--deep", str(app)],

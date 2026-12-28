@@ -54,8 +54,8 @@ chrome.runtime.onMessage.addListener((m, s, reply) => { reply('awake'); });
 
 
 def probe_copy():
-    app = work / "Bros.app"
-    shutil.copytree(Path(sv.ROOT, "build", "Bros.app"), app, symlinks=True)
+    app = work / "Pathfinder.app"
+    shutil.copytree(Path(sv.ROOT, "build", "Pathfinder.app"), app, symlinks=True)
     subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {BUNDLE}", str(app / "Contents/Info.plist")], check=True)
     (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)
     subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(Path(sv.ROOT, "Search.entitlements")), "--deep", str(app)],

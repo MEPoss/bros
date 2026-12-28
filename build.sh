@@ -57,8 +57,8 @@ case "$ARCH" in
   x86_64) OUT="build/intel"; SUBFOLDER="/intel" ;;
   *) echo "SEARCH_ARCH is arm64 or x86_64, not “$ARCH”" >&2; exit 1 ;;
 esac
-APP="$OUT/Bros.app"
-NAME="Bros"
+APP="$OUT/Pathfinder.app"
+NAME="Pathfinder"
 # Asked for with SEARCH_DEV=1, a dev build, on a yellow plate and named for
 # the feature it's built from: "Search-split-view" in the menu bar, the Dock
 # and ⌘Tab, so it's never taken for the installed app beside it, or for the
@@ -225,7 +225,7 @@ if [ "$CONFIG" = "release" ]; then
   strip -x "$APP/Contents/MacOS/$NAME"
 fi
 
-# Bros's own icon: an Icon Composer document (Icon/bussola-globo/genera.py
+# Pathfinder's own icon: an Icon Composer document (Icon/bussola-globo/genera.py
 # writes it) and the flat .icns made from it (Icon/bussola-globo/icns.sh).
 # Search's, drawn by Icon/icon.swift, is no longer used here.
 ICONDOC="build/AppIcon.icon"
@@ -276,7 +276,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   $ICONNAME
   <key>LSMinimumSystemVersion</key><string>$MINIMUM</string>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
-  <key>NSHumanReadableCopyright</key><string>Bros, built on Search © Office Commun (MIT)</string>
+  <key>NSHumanReadableCopyright</key><string>Pathfinder, built on Search © Office Commun (MIT)</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppleScriptEnabled</key><true/>
   <key>OSAScriptingDefinition</key><string>Search.sdef</string>

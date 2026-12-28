@@ -30,15 +30,15 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILT = ROOT / "build" / "Bros.app"
+BUILT = ROOT / "build" / "Pathfinder.app"
 HOME = os.path.expanduser("~")
 ID = "com.officecommun.search.textcheck"
 W = f"tr-{hashlib.sha1(str(ROOT).encode()).hexdigest()[:8]}"
 SUPPORT = f"{HOME}/Library/Application Support/Search ({W})"
 SUITE = f"com.officecommun.search.test.{W}"
 SOCK = f"{SUPPORT}/bench.sock"
-COPY = Path(tempfile.mkdtemp(prefix="tr-probe-")) / "Bros.app"
-EXE = str(COPY / "Contents" / "MacOS" / "Bros")
+COPY = Path(tempfile.mkdtemp(prefix="tr-probe-")) / "Pathfinder.app"
+EXE = str(COPY / "Contents" / "MacOS" / "Pathfinder")
 
 PAGE = b"""<!doctype html><title>typing</title>
 <input id=i autocomplete=off><textarea id=t></textarea>"""

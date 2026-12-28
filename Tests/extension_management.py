@@ -5,7 +5,7 @@ extension, the calling one included, and get(id) finds any of them; without
 it, getSelf() still answers but getAll() and get() of another are refused.
 
 Build first (`./build.sh`), then `python3 Tests/extension_management.py`. A
-copy of build/Bros.app under a bundle id of its own, hidden, in a world of
+copy of build/Pathfinder.app under a bundle id of its own, hidden, in a world of
 its own; the copy, its WebKit folders and the world are removed afterwards.
 
 Three local extensions: Manager (with "management", as Extension Manager
@@ -40,8 +40,8 @@ def extension(name, permissions):
 
 
 def probe_copy():
-    app = work / "Bros.app"
-    shutil.copytree(Path(sv.ROOT, "build", "Bros.app"), app, symlinks=True)
+    app = work / "Pathfinder.app"
+    shutil.copytree(Path(sv.ROOT, "build", "Pathfinder.app"), app, symlinks=True)
     subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {BUNDLE}", str(app / "Contents/Info.plist")], check=True)
     (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)
     subprocess.run(["codesign", "-f", "-s", "-", "--entitlements", str(Path(sv.ROOT, "Search.entitlements")), "--deep", str(app)],

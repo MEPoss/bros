@@ -60,6 +60,7 @@ final class BrosFeedTests: XCTestCase {
                                       key: publicKey), "another repository")
         XCTAssertNil(BrosFeed.release(from: try feed(dmg: "https://github.com/MEPoss/bros/archive/main.zip"), key: publicKey))
         XCTAssertTrue(BrosFeed.isOurs(URL(string: zip)!))
+        XCTAssertTrue(BrosFeed.isOurs(URL(string: zip.replacingOccurrences(of: "/bros/", with: "/pathfinder/"))!))
         XCTAssertFalse(BrosFeed.isOurs(URL(string: zip + "?x=1")!))
     }
 

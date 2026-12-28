@@ -1,8 +1,11 @@
 import CryptoKit
 import Foundation
 
-// How Bros knows an update is its own. Search checks that a release is signed
-// by Office Commun's Apple certificate; Bros is signed ad hoc, with no
+// Pathfinder was called Bros until 1.0.8, and this file, the signed text and
+// the feed's addresses still are: an installed Bros takes nothing else.
+//
+// How Pathfinder knows an update is its own. Search checks that a release is signed
+// by Office Commun's Apple certificate; Pathfinder is signed ad hoc, with no
 // certificate to check, so its releases carry an Ed25519 signature instead
 // (tools/bros-feed.swift makes it, with a key that stays on its author's Mac).
 // The feed is one small JSON file on the latest GitHub release. Its signature
@@ -17,10 +20,11 @@ enum BrosFeed {
 
     /// The feed of the latest release: GitHub sends this address to the
     /// appcast.json attached to it.
-    static let feed = URL(string: "https://github.com/MEPoss/bros/releases/latest/download/appcast.json")!
+    static let feed = URL(string: "https://github.com/MEPoss/pathfinder/releases/latest/download/appcast.json")!
 
-    /// Every download comes from this repository's releases, and only from it.
-    static let downloads = "/MEPoss/bros/releases/download/"
+    /// Every download comes from this repository's releases, and only from it:
+    /// by its name, or by the one it had, which GitHub sends on to it.
+    static let downloads = ["/MEPoss/pathfinder/releases/download/", "/MEPoss/bros/releases/download/"]
 
     /// The text that was signed: what a change to any of it would break.
     static func message(version: String, build: Int, url: String, sha256: String, dmg: String, dmgSha256: String) -> Data {
@@ -36,7 +40,7 @@ enum BrosFeed {
 
     /// A download address of this repository's releases, over https.
     static func isOurs(_ url: URL) -> Bool {
-        url.scheme == "https" && url.host == "github.com" && url.path.hasPrefix(downloads)
+        url.scheme == "https" && url.host == "github.com" && downloads.contains(where: url.path.hasPrefix)
             && url.query == nil && url.fragment == nil
     }
 

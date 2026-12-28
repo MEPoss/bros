@@ -145,9 +145,9 @@ for w in WORLDS:
 
 
 def probe_copy():
-    """build/Bros.app under a bundle id of its own, signed ad hoc."""
-    app = work / "Bros.app"
-    shutil.copytree(Path(sv.ROOT, "build", "Bros.app"), app, symlinks=True)
+    """build/Pathfinder.app under a bundle id of its own, signed ad hoc."""
+    app = work / "Pathfinder.app"
+    shutil.copytree(Path(sv.ROOT, "build", "Pathfinder.app"), app, symlinks=True)
     subprocess.run(["/usr/libexec/PlistBuddy", "-c", f"Set :CFBundleIdentifier {BUNDLE}",
                     str(app / "Contents/Info.plist")], check=True)
     (app / "Contents/embedded.provisionprofile").unlink(missing_ok=True)

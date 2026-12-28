@@ -464,7 +464,7 @@ struct SettingsPanel: View {
 
     // MARK: - words that change
 
-    /// Bros names itself in the About page's rows, which say "Search".
+    /// Pathfinder names itself in the About page's rows, which say "Search".
     private func branded(_ text: String, _ item: SettingsItem) -> String {
         guard Brand.isFork, ["updates", "developer"].contains(item.group) else { return text }
         return text.replacingOccurrences(of: "Search", with: Brand.name)
@@ -483,7 +483,7 @@ struct SettingsPanel: View {
     private func detail(of item: SettingsItem) -> String {
         switch item.id {
         case "general.default":
-            return isDefault ? "Search is the default browser on this Mac" : item.detail
+            return isDefault ? "\(Brand.name) is the default browser on this Mac" : item.detail
         case "about.feedback" where Brand.isFork: return "Opens the issues page on GitHub"
         case "mail.default":
             if mailDefault { return "Email links from other apps open here" }
@@ -593,7 +593,7 @@ struct SettingsPanel: View {
         case "icloud.erase":
             Pill("Delete…") {
                 let alert = NSAlert()
-                alert.messageText = "Delete Search's data from iCloud?"
+                alert.messageText = "Delete \(Brand.name)'s data from iCloud?"
                 alert.informativeText = "Open tabs, pins, spaces, bookmarks and settings leave iCloud for every device. What is on each device stays. Sync with iCloud turns off here and on your other devices."
                 alert.addButton(withTitle: "Delete")
                 alert.addButton(withTitle: "Cancel")
@@ -880,7 +880,7 @@ struct SettingsPanel: View {
                 guard on else { prefs.fillsContacts = false; return }
                 Task { @MainActor in
                     guard await MeCard.shared.ask() else {
-                        browser.announce("Search may not read Contacts: System Settings › Privacy & Security › Contacts")
+                        browser.announce("\(Brand.name) may not read Contacts: System Settings › Privacy & Security › Contacts")
                         return
                     }
                     guard await MeCard.shared.reload() else {
@@ -932,7 +932,7 @@ struct SettingsPanel: View {
         case "updates.notice": Switch(on: $prefs.showsUpdateReady)
         case "about.feedback":
             Pill(Brand.isFork ? "Open Issues" : "Send Feedback") {
-                if Brand.isFork, let url = URL(string: "https://github.com/MEPoss/bros/issues") {
+                if Brand.isFork, let url = URL(string: "https://github.com/MEPoss/pathfinder/issues") {
                     _ = browser.open(url, foreground: true)
                 } else {
                     Links.writeFeedback()
@@ -969,7 +969,7 @@ struct SettingsPanel: View {
         case "shield":
             if let trouble = shield.trouble {
                 Rule()
-                Line(trouble, "Nothing is being blocked until this clears. Try again, or restart Search") {
+                Line(trouble, "Nothing is being blocked until this clears. Try again, or restart \(Brand.name)") {
                     Pill("Try again") { shield.compile() }
                 }
                 .under()
@@ -1187,7 +1187,7 @@ struct SettingsPanel: View {
     /// Says so when a password manager extension has taken the saving over.
     private var savingDetail: String {
         if #available(macOS 15.4, *), let name = Extensions.shared.passwordSavingTakenBy {
-            return "\(name) does the saving; it asked Search not to offer"
+            return "\(name) does the saving; it asked \(Brand.name) not to offer"
         }
         return "Asked once per site, never again for a site you refuse"
     }

@@ -1,22 +1,24 @@
-# Bros
+# Pathfinder
+
+*Called Bros until 1.0.8.*
 
 A Mac browser that treats your open tabs like files in a Finder window.
 
-Bros is a fork of [Search](https://github.com/driceroland/Search) by [Office Commun](https://officecommun.com) (MIT). It keeps everything Search is — a small, fast, native WebKit browser with no toolbar and no account — and adds one idea on top: **a Workspace**, where the pages you have open are laid out like files you can sort into folders, mark and find again.
+Pathfinder is a fork of [Search](https://github.com/driceroland/Search) by [Office Commun](https://officecommun.com) (MIT). It keeps everything Search is — a small, fast, native WebKit browser with no toolbar and no account — and adds one idea on top: **a Workspace**, where the pages you have open are laid out like files you can sort into folders, mark and find again.
 
-macOS 14 or later · Mac only · [Download the latest `Bros.dmg`](../../releases/latest)
+macOS 14 or later · Mac only · [Download the latest `Pathfinder.dmg`](../../releases/latest)
 
-> The app is ad-hoc signed, not notarised, so macOS may say it "could not verify Bros.app" the first time. Open Terminal and paste this once, then open Bros normally (the same line is written on the disk image):
+> The app is ad-hoc signed, not notarised, so macOS may say it "could not verify Pathfinder.app" the first time. Open Terminal and paste this once, then open Pathfinder normally:
 >
 > ```
-> xattr -dr com.apple.quarantine /Applications/Bros.app
+> xattr -dr com.apple.quarantine /Applications/Pathfinder.app
 > ```
 >
-> Or: System Settings › Privacy & Security › *Open Anyway*. Updates Bros fetches itself are not blocked.
+> Or: System Settings › Privacy & Security › *Open Anyway*. Updates Pathfinder fetches itself are not blocked.
 
 ---
 
-## What Bros adds
+## What Pathfinder adds
 
 ### The Workspace
 
@@ -57,14 +59,14 @@ The plain arrows belong to the Workspace until you click on a page, which gives 
 ### Other differences from Search
 
 - **`⌘K` is the Workspace.** In Search it lists open tabs by name; that command is gone here.
-- **Its own name and data.** The app is *Bros* (`app.bros.browser`), with its own folder in `~/Library/Application Support/Bros/`, so it never touches a Search install's tabs, bookmarks or passwords.
-- **It updates itself.** Bros looks at this repo's latest release every hour and at launch (Bros › Check for Updates…), downloads the new build, checks it against a signature made with the author's key, and puts it in place for the next launch. Your data is not touched. Search's own update feed is not used.
+- **Its own name and data.** The app is *Pathfinder* (`app.bros.browser`), with its own folder, under the old name, in `~/Library/Application Support/Bros/`, so it never touches a Search install's tabs, bookmarks or passwords.
+- **It updates itself.** Pathfinder looks at this repo's latest release every hour and at launch (Pathfinder › Check for Updates…), downloads the new build, checks it against a signature made with the author's key, and puts it in place for the next launch. Your data is not touched. Search's own update feed is not used.
 - The Workspace is stored in `workspace.json`, and its pictures in `workspace-thumbs/`, in that folder.
 
 ## Building it
 
 ```bash
-./build.sh          # build/Bros.app
+./build.sh          # build/Pathfinder.app
 ./fresh.sh again    # a throwaway test copy with its own data
 swift test          # the test suite
 ```
@@ -73,11 +75,11 @@ Needs the Xcode command line tools and Swift 6. To publish a release: `./build.s
 
 ## Credits and licence
 
-Bros is built on Search, © Office Commun, MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Workspace is an independent addition; it is not affiliated with or endorsed by Office Commun.
+Pathfinder is built on Search, © Office Commun, MIT licensed; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Workspace is an independent addition; it is not affiliated with or endorsed by Office Commun.
 
 ---
 
-## Search, the browser Bros is built on
+## Search, the browser Pathfinder is built on
 
 A small, fast, quiet web browser for the Mac, by [Office Commun](https://officecommun.com).
 
@@ -168,7 +170,7 @@ So anyone can read exactly what a browser handling their passwords and history i
 
 - macOS 14 or later, Xcode 16 / Swift 6 toolchain
 - `swift build` — runs the app straight from the SwiftPM binary
-- `./build.sh` — assembles a real, double-clickable `Bros.app` in `build/`, ad-hoc signed so it runs on your own Mac. `SEARCH_DEV=1 ./build.sh` makes it a dev build, on a yellow icon and named for its branch (`Search-split-view` from `claude/split-view-4a6927`), so it's never mistaken for an installed Search or for another worktree's build; `SEARCH_FEATURE=name` picks the name. It shares the installed app's settings and its bundle id, so while both run, a link from another app may land in either
+- `./build.sh` — assembles a real, double-clickable `Pathfinder.app` in `build/`, ad-hoc signed so it runs on your own Mac. `SEARCH_DEV=1 ./build.sh` makes it a dev build, on a yellow icon and named for its branch (`Search-split-view` from `claude/split-view-4a6927`), so it's never mistaken for an installed Search or for another worktree's build; `SEARCH_FEATURE=name` picks the name. It shares the installed app's settings and its bundle id, so while both run, a link from another app may land in either
 
 A build you make yourself won't be notarized or carry Office Commun's Developer ID, so the first launch needs a right-click → Open (or an allow in System Settings → Privacy & Security). That's expected — it's the same thing that happens with any app that isn't from the App Store or a notarized DMG. Your own build also keeps its passwords apart from a signed Search's: the keychain tells the two apart by their signatures.
 
@@ -208,7 +210,7 @@ codex mcp add search-bench -- "$PWD/bench-mcp"
 agy mcp add --type stdio search-bench "$PWD/bench-mcp"
 ```
 
-Each session starts this checkout's `build/Bros.app` hidden, in a test world of its own, and wipes that world when it closes; the browser you use is never in reach. Its tools read a page as roles and names, or as an outline of its sections to open one at a time, click with real mouse events, type and check what the field holds, and wait on a condition, and a handle that has gone stale or a button that is covered is an error, never a guess. `python3 Tests/bench_mcp.py` checks it end to end.
+Each session starts this checkout's `build/Pathfinder.app` hidden, in a test world of its own, and wipes that world when it closes; the browser you use is never in reach. Its tools read a page as roles and names, or as an outline of its sections to open one at a time, click with real mouse events, type and check what the field holds, and wait on a condition, and a handle that has gone stale or a button that is covered is an error, never a guess. `python3 Tests/bench_mcp.py` checks it end to end.
 
 To let an agent use the Search you have open instead, turn on Settings › About › Developer › Let coding agents use Search, and give it `./search-mcp`: `claude mcp add search -- "$PWD/search-mcp"`. Search asks you in the window each time one connects, shows a pill with Stop while it is there, and keeps it to tabs of its own; the rules are in `Sources/Search/AgentControl.swift`, and `python3 Tests/agent_control.py` checks them in a hidden probe.
 

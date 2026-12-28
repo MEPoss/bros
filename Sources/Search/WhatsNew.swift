@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.9", date: "28 December 2026",
+              headline: "Bros is now Pathfinder.",
+              new: ["A new name, in the menus, the settings and the welcome. Your tabs, folders, passwords and settings stay where they were."],
+              better: ["A new disk image."], fixed: []),
         Notes(version: "1.0.8", date: "28 December 2026",
               headline: "The new icon inside Bros too.",
               new: [],

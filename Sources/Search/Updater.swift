@@ -201,7 +201,7 @@ final class Updater: ObservableObject {
             case .waiting(let known) where known == found: break
             case .none, .offered, .waiting:
                 stage = .waiting(found)
-                say?("\(Brand.name) \(found.version) is out — choose Install Update in the Search menu")
+                say?("\(Brand.name) \(found.version) is out — choose Install Update in the \(Brand.name) menu")
             }
         }
     }
@@ -241,7 +241,7 @@ final class Updater: ObservableObject {
                     if Store.testing { Updater.diskVerdict = "verified" } else { NSWorkspace.shared.open(dmg) }
                 case .failure(let error):
                     Updater.diskVerdict = "refused: \(error)"
-                    say?(Brand.isFork ? "That download didn't check out — get Bros from its GitHub releases" : "That download didn't check out — get Search from searchbrowser.app")
+                    say?(Brand.isFork ? "That download didn't check out — get Pathfinder from its GitHub releases" : "That download didn't check out — get Search from searchbrowser.app")
                 }
             }
         }
@@ -282,7 +282,7 @@ final class Updater: ObservableObject {
         stage = worked ? .ready(release) : .offered(release)
         say?(worked
             ? "\(Brand.name) \(release.version) is ready — it's there the next time you open it"
-                    : "\(Brand.name) \(release.version) is out — choose Download Update in the Search menu")
+                    : "\(Brand.name) \(release.version) is out — choose Download Update in the \(Brand.name) menu")
     }
 
     /// A test run's stage, set as told (the bench's `update stage`, and the
