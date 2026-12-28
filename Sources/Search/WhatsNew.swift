@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.8", date: "28 December 2026",
+              headline: "The new icon inside Bros too.",
+              new: [],
+              better: ["The welcome and Settings › About show Bros's icon instead of Search's mark."], fixed: []),
         Notes(version: "1.0.7", date: "28 December 2026",
               headline: "An icon of its own.",
               new: ["Bros has its own icon: a dithered orange globe with a glass compass needle, for the Dock's Default, Dark, Clear and Tinted styles."],
