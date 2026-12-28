@@ -190,6 +190,13 @@ final class Preferences: ObservableObject {
             look.apply()
         }
     }
+    /// The icon in the Dock (see AppIcon).
+    @Published var appIcon: AppIcon {
+        didSet {
+            store.set(appIcon.rawValue, forKey: "app.icon")
+            appIcon.apply()
+        }
+    }
     /// The painted wall behind the blank tab (see HomeTheme). Off unless chosen.
     @Published var homeTheme: HomeTheme {
         didSet { store.set(homeTheme.rawValue, forKey: "home.theme") }
@@ -1311,6 +1318,7 @@ final class Preferences: ObservableObject {
         }
         let chosen = store.string(forKey: "look").flatMap(Look.init) ?? .system
         look = chosen
+        appIcon = store.string(forKey: "app.icon").flatMap(AppIcon.init) ?? .standard
         homeTheme = store.string(forKey: "home.theme").flatMap(HomeTheme.stored) ?? .off
         homeThemeImage = store.string(forKey: "home.theme.image")
         homeShuffle = store.bool(forKey: "home.shuffle")
@@ -1627,6 +1635,7 @@ final class Preferences: ObservableObject {
     /// written back.
     func reread() {
         take(\.look, "look", store.string(forKey: "look").flatMap(Look.init), or: .system)
+        take(\.appIcon, "app.icon", store.string(forKey: "app.icon").flatMap(AppIcon.init), or: .standard)
         take(\.homeTheme, "home.theme", store.string(forKey: "home.theme").flatMap(HomeTheme.stored), or: .off)
         take(\.homeThemeImage, store.string(forKey: "home.theme.image"))
         take(\.homeShuffle, store.bool(forKey: "home.shuffle"))

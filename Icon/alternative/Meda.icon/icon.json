@@ -1,0 +1,73 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "display-p3:0.51836,0.89446,0.91781,1",
+      "display-p3:0.31373,0.95587,0.91781,1"
+    ]
+  },
+  "groups": [
+    {
+      "name": "ago",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "ago-1.svg",
+          "name": "ago-1"
+        },
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "ago-2.svg",
+          "name": "ago-2"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.3
+      }
+    },
+    {
+      "name": "meridiani",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "meridiani-1.svg",
+          "name": "meridiani-1"
+        },
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "meridiani-2.svg",
+          "name": "meridiani-2"
+        },
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "meridiani-3.svg",
+          "name": "meridiani-3"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

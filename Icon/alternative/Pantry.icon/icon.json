@@ -1,0 +1,75 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.36,0.36,0.38,1",
+      "srgb:0.22,0.22,0.24,1"
+    ]
+  },
+  "groups": [
+    {
+      "name": "spunta",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "spunta.svg",
+          "name": "spunta"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "griglia",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "griglia.svg",
+          "name": "griglia"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "foglio",
+      "layers": [
+        {
+          "fill": "none",
+          "glass": true,
+          "image-name": "foglio.svg",
+          "name": "foglio"
+        }
+      ],
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

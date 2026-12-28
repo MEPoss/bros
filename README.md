@@ -60,6 +60,7 @@ The plain arrows belong to the Workspace until you click on a page, which gives 
 
 - **`⌘K` is the Workspace.** In Search it lists open tabs by name; that command is gone here.
 - **Its own name and data.** The app is *Pathfinder* (`app.bros.browser`), with its own folder, under the old name, in `~/Library/Application Support/Bros/`, so it never touches a Search install's tabs, bookmarks or passwords.
+- **Five icons for the Dock.** Settings › Appearance › App icon.
 - **It updates itself.** Pathfinder looks at this repo's latest release every hour and at launch (Pathfinder › Check for Updates…), downloads the new build, checks it against a signature made with the author's key, and puts it in place for the next launch. Your data is not touched. Search's own update feed is not used.
 - The Workspace is stored in `workspace.json`, and its pictures in `workspace-thumbs/`, in that folder.
 

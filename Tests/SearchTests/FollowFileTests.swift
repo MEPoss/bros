@@ -47,6 +47,8 @@ final class FollowFileTests: XCTestCase {
             "tabClickKeepsName",
             // Icons only on the bookmarks bar (idea 980).
             "bookmarksIconsOnly",
+            // The icon in the Dock (AppIcon.swift).
+            "appIcon",
         ])
     }
 

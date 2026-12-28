@@ -165,6 +165,8 @@ final class Links: NSObject, NSApplicationDelegate {
         Trim.start()
         MainActor.assumeIsolated {
             Shared.prefs.followFile()
+            // The Dock's icon, when another was picked (AppIcon.swift).
+            if Shared.prefs.appIcon != .standard { Shared.prefs.appIcon.apply() }
             // The address field from any app, once asked for (Launcher.swift).
             Launcher.shared.start()
             // Live folders fetched, and kept fresh (LiveFolders.swift).
