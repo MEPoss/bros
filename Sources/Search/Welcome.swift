@@ -9,7 +9,8 @@ import SwiftUI
 /// The first page also holds Sync with iCloud and Handoff, on for a new
 /// install (SyncDefault.swift): there, before Skip or Continue, so nobody
 /// leaves without having seen them. They take effect when the welcome is
-/// left, however it is; nothing goes anywhere while it is up.
+/// left, however it is; nothing goes anywhere while it is up. A build not
+/// signed for iCloud shows Handoff alone.
 struct WelcomePanel: View {
     @ObservedObject var browser: Browser
     @ObservedObject var prefs: Preferences
@@ -19,6 +20,9 @@ struct WelcomePanel: View {
     // left (SyncDefault.starts).
     @State private var syncs = SyncDefault.startsNow().sync
     @State private var handsOff = SyncDefault.startsNow().handoff
+    /// Whether this build can reach iCloud at all: without the signature
+    /// there is no switch to show, and sync is left as it stands.
+    private static let reachesICloud = ICloudSync.entitled
     @State private var forward = true
 
     // Bringing things over. Nil until one is picked, which means the first:
@@ -115,14 +119,16 @@ struct WelcomePanel: View {
     private var devices: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 14) {
-                Choice("Sync with iCloud", "Open tabs, pins, spaces, bookmarks and a few settings, on your iPhone and other Macs. End-to-end encrypted, in your own iCloud.", on: $syncs, plain: true)
-                Rule(inset: 0)
+                if Self.reachesICloud {
+                    Choice("Sync with iCloud", "Open tabs, pins, spaces, bookmarks and a few settings, on your iPhone and other Macs. End-to-end encrypted, in your own iCloud.", on: $syncs, plain: true)
+                    Rule(inset: 0)
+                }
                 Choice("Handoff", "The page in front shows up on your iPhone and iPad.", on: $handsOff, plain: true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(Palette.wash, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            Text("Nothing starts until you leave this welcome. Both are in Settings › General.")
+            Text("Nothing starts until you leave this welcome. \(Self.reachesICloud ? "Both are" : "It's") in Settings › General.")
                 .font(.system(size: 11.5))
                 .foregroundStyle(Palette.muted)
                 .padding(.horizontal, 4)
@@ -402,7 +408,7 @@ struct WelcomePanel: View {
     }
 
     private func finish() {
-        SyncDefault.welcomeLeft(sync: syncs, handoff: handsOff, prefs: prefs, icloud: ICloudSync.shared)
+        SyncDefault.welcomeLeft(sync: Self.reachesICloud ? syncs : ICloudSync.shared.on, handoff: handsOff, prefs: prefs, icloud: ICloudSync.shared)
         prefs.welcomed = true
         withAnimation(Motion.settle) { browser.welcoming = false }
     }

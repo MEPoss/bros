@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.10", date: "28 December 2026",
+              headline: "A welcome that offers only what works.",
+              new: [],
+              better: [], fixed: ["The welcome no longer offers Sync with iCloud, which this build can't do. To keep your Macs alike, use Sync Macs through a folder, in Settings › General."]),
         Notes(version: "1.0.9", date: "28 December 2026",
               headline: "Bros is now Pathfinder.",
               new: ["A new name, in the menus, the settings and the welcome. Your tabs, folders, passwords and settings stay where they were."],
