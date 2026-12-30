@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.13", date: "30 December 2026",
+              headline: "A welcome in Pathfinder's own colours.",
+              new: ["The intro now ends in a blur of the icon's colours that becomes the window, with a new welcome inside. At the end it opens dot by dot on the browser."],
+              better: ["The Dock icon Lexi Glass is now called Lexi."], fixed: []),
         Notes(version: "1.0.12", date: "30 December 2026",
               headline: "Pathfinder makes an entrance.",
               new: ["A compass needle looks for the north and wakes up the globe, with its own sound. It plays once, the first time this version opens. A click, Esc, Space or Return skips it."],

@@ -1048,8 +1048,10 @@ struct ContentView: View {
     @ViewBuilder
     private var panels: some View {
         if browser.welcoming {
-            WelcomePanel(browser: browser, prefs: browser.prefs)
-                .ignoresSafeArea()
+            Group {
+                if Brand.isFork { Onboarding(browser: browser, prefs: browser.prefs) } else { WelcomePanel(browser: browser, prefs: browser.prefs) }
+            }
+            .ignoresSafeArea()
         }
         // What's new, once after an update (see WhatsNew.swift). Every
         // version's notes are a tab.

@@ -3,8 +3,8 @@ import MetalKit
 import SwiftUI
 
 /// Once for everyone, on a new installation or after the update that brought it: a full screen animation with
-/// its sound (IntroScene.swift). It ends with the icon in its place on the welcome page or, where there is no
-/// welcome, with the icon fading over the browser as it was left. The window waits behind, unseen, until the picture covers the desktop.
+/// its sound (IntroScene.swift). It ends with the colours of the icon becoming the
+/// window, on the onboarding or, for who had Pathfinder already, on a page with the news (Onboarding.swift). The window waits behind, unseen, until the picture covers the desktop.
 @MainActor
 final class Intro: NSObject, ObservableObject, MTKViewDelegate {
     static let shared = Intro()
@@ -12,20 +12,24 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
     static let always = Bundle.main.object(forInfoDictionaryKey: "PathfinderAlwaysPlaysIntro") as? Bool == true
     private static let key = "intro.played"
 
-    /// The icon is on its way: the welcome page leaves its place empty.
+    /// The onboarding's words wait until the window is made.
     @Published private(set) var flying = false
-    /// Where the welcome page draws the icon.
-    fileprivate(set) weak var landing: NSView?
+    /// The onboarding shows the news: this is an update. Put back when it is left.
+    @Published var news = false
+    /// The ground of the onboarding.
+    weak var landing: NSView?
 
     private var panel: IntroPanel?
     private var screen: NSScreen?
     private var scene: IntroScene?
     private var sound: AVAudioPlayer?
     private var shown: CFTimeInterval = 0   // on screen, maybe not drawn yet: a locked Mac draws nothing
-    private var start: CFTimeInterval?
+    private(set) var start: CFTimeInterval?   // the ground of the onboarding keeps the same time
+    private var name: NSTextField?
     private var held: [NSWindow] = []
+    private weak var hidden: NSWindow?  // the onboarding's, out of sight until the blob has become it
     private weak var front: NSWindow?   // the window that had the keys, to give them back
-    private var running = false, opened = false, aimed = false, leaving = false
+    private var running = false, opened = false, aimed = false, given = false, leaving = false
     private let still = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
     /// Not had yet, and opened by itself rather than by a link (then it waits for the next time). Never one the
@@ -42,6 +46,7 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
         Store.settings.set(true, forKey: Self.key)
         running = true
         flying = true
+        news = Shared.prefs.welcomed && !Self.always
         self.screen = screen
         front = NSApp.keyWindow
         for window in NSApp.windows where window.contentView != nil && !(window is NSPanel) { hold(window) }
@@ -68,7 +73,7 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
     }
 
     private func begin(_ scene: IntroScene?, _ sound: AVAudioPlayer?) {
-        guard let scene, let screen else { return done() }   // no Metal: straight to the welcome
+        guard let scene, let screen else { return done() }   // no Metal: straight to the browser
         self.scene = scene
         self.sound = sound
         let panel = IntroPanel(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
@@ -90,7 +95,20 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
         view.preferredFramesPerSecond = max(60, screen.maximumFramesPerSecond)
         view.delegate = self
         view.setAccessibilityElement(false)
-        panel.contentView = view
+        // The name, under the icon.
+        let side = IntroScene.dot(screen.frame.size, scale: screen.backingScaleFactor) * 64
+        let name = NSTextField(labelWithString: Brand.name)
+        name.font = .systemFont(ofSize: side * 0.165, weight: .semibold)
+        name.textColor = .white
+        name.alphaValue = 0
+        name.sizeToFit()
+        name.setFrameOrigin(NSPoint(x: view.bounds.midX - name.frame.width / 2, y: view.bounds.midY - side * 0.69 - name.frame.height / 2))
+        name.setAccessibilityElement(false)
+        self.name = name
+        let content = NSView(frame: view.frame)
+        content.addSubview(view)
+        content.addSubview(name)
+        panel.contentView = content
         panel.setFrame(screen.frame, display: true)
         self.panel = panel
         if still { panel.alphaValue = 0 }
@@ -133,15 +151,23 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
         opened = true
         held.forEach { $0.alphaValue = 1 }
         held = []
+        if news { (Browsers.front ?? Browsers.primary)?.welcoming = true }
     }
 
-    /// The icon's place on the welcome page, if that is on this screen.
+    /// Where the onboarding is, if that is on this screen.
     private func aim() {
         aimed = true
-        guard let landing, let window = landing.window, window.isVisible, let screen else { return flying = false }
+        guard let landing, let window = landing.window, window.isVisible, let screen,
+              window.frame.intersects(screen.frame) else { return flying = false }
         let spot = window.convertToScreen(landing.convert(landing.bounds, to: nil))
-        guard screen.frame.contains(spot) else { return flying = false }
-        scene?.target = (CGPoint(x: spot.midX - screen.frame.minX, y: screen.frame.maxY - spot.midY), spot.width)
+        scene?.window = CGRect(x: spot.minX - screen.frame.minX, y: screen.frame.maxY - spot.maxY, width: spot.width, height: spot.height)
+        window.alphaValue = 0
+        hidden = window
+    }
+
+    private func reveal() {
+        hidden?.alphaValue = 1
+        hidden = nil
     }
 
     private func fade(to alpha: CGFloat, duration: TimeInterval) {
@@ -153,6 +179,7 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
 
     private func leave(after delay: TimeInterval, duration: TimeInterval) {
         leaving = true
+        reveal()
         panel?.ignoresMouseEvents = true
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { self.fade(to: 0, duration: duration) }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay + duration + 0.05) { self.done() }
@@ -161,6 +188,7 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
     private func done() {
         NotificationCenter.default.removeObserver(self)
         open()
+        reveal()
         flying = false
         running = false
         let wasKey = panel?.isKeyWindow == true
@@ -168,6 +196,7 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
         panel?.contentView = nil
         panel = nil
         scene = nil
+        name = nil
         if wasKey { (landing?.window ?? front)?.makeKeyAndOrderFront(nil) }
         // The last chord rings on after the picture is gone.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.sound = nil }
@@ -200,12 +229,21 @@ final class Intro: NSObject, ObservableObject, MTKViewDelegate {
             open()
             if NSApp.isActive { panel?.makeKey() }
         }
-        if time > IntroTime.open - 0.1, !aimed, !leaving { aim() }
+        if time > IntroTime.open - 0.2, !aimed, !leaving { aim() }
+        name?.alphaValue = min(1, max(0, (time - IntroTime.name) / 0.4)) * min(1, max(0, (IntroTime.open - 0.05 - time) / 0.25))
         scene.draw(at: time, size: size, scale: scale, pass: pass, present: drawable)
-        if time > IntroTime.landed, !leaving {
-            flying = false
-            leave(after: 0.05, duration: IntroTime.end - IntroTime.landed)
+        if scene.window == nil {   // no onboarding on this screen: it all dissolves over the browser
+            if time > IntroTime.open + 1, !leaving { leave(after: 0, duration: 0.3) }
+            return
         }
+        if time > IntroTime.landed, hidden != nil { reveal() }
+        if time > IntroTime.text, !given, !leaving {   // from here on the clicks and the keys are the window's
+            given = true
+            withAnimation(.easeOut(duration: 0.45)) { flying = false }
+            panel?.ignoresMouseEvents = true
+            if NSApp.isActive { landing?.window?.makeKeyAndOrderFront(nil) }
+        }
+        if time > IntroTime.end, !leaving { leave(after: 0, duration: 0.1) }
     }
 }
 
@@ -222,14 +260,4 @@ final class IntroPanel: NSPanel {
 
 private final class IntroView: MTKView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-}
-
-/// Behind the welcome's icon: tells the intro where it is.
-struct IntroLanding: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        Intro.shared.landing = view
-        return view
-    }
-    func updateNSView(_ view: NSView, context: Context) {}
 }

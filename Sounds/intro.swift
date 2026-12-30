@@ -3,7 +3,7 @@
 // The times match IntroTime in Sources/Search/IntroScene.swift.
 import AVFoundation
 
-let rate = 48000.0, length = 10.5
+let rate = 48000.0, length = 12.0
 let count = Int(rate * length)
 let tau = 2 * Double.pi
 struct Bus { var l = [Double](repeating: 0, count: count), r = [Double](repeating: 0, count: count) }
@@ -101,7 +101,7 @@ func pluck(_ at: Double, _ midi: Double, gain: Double, pan: Double, ring: Double
     }
 }
 
-let swing = 1.3, beat = 0.5, north = 4.4, open = 5.7, landed = 6.75
+let swing = 1.3, beat = 0.5, north = 4.4, open = 6.0, landed = 8.2
 func piece(_ i: Int) -> Double { swing + beat * (Double(i) + 0.5) }
 
 // The dark closes in.
@@ -143,11 +143,11 @@ for i in 0..<Int(1.1 * rate) {
     add(Int(north * rate) + i, sin(thump) * 0.26 * exp(-t / 0.26) * (1 - exp(-t / 0.003)), pan: 0, send: 0.1)
 }
 // The dark opens, the icon goes to its place: D, home, when it lands.
-air(from: open - 0.45, to: open + 1.2, gain: 0.085, level: { smooth(open - 0.45, open + 0.15, $0) * (1 - smooth(open + 0.3, open + 1.2, $0)) },
-    center: { 450 + 3300 * smooth(open - 0.4, open + 0.9, $0) }, q: 1.1, pan: { _ in 0 })
+air(from: open - 0.45, to: open + 2.2, gain: 0.085, level: { smooth(open - 0.45, open + 0.15, $0) * (1 - smooth(open + 0.9, open + 2.2, $0)) },
+    center: { 450 + 3300 * smooth(open - 0.4, open + 1.9, $0) }, q: 1.1, pan: { _ in 0 })
 for (n, m) in [38.0, 50, 57, 64, 66, 69].enumerated() {
     pad(m, gain: n == 0 ? 0.095 : 0.048, pan: Double(n % 2 * 2 - 1) * 0.4,
-        level: { smooth(open + 0.1, landed, $0) * exp(-max(0, $0 - landed) / 1.5) * (1 - smooth(9.2, 10.3, $0)) },
+        level: { smooth(open + 0.1, landed, $0) * exp(-max(0, $0 - landed) / 1.5) * (1 - smooth(10.6, 11.8, $0)) },
         open: { 350 + 1300 * smooth(open, landed, $0) * exp(-max(0, $0 - landed) / 1.4) })
 }
 tick(landed, gain: 0.10, pan: 0)
