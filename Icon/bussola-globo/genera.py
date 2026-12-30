@@ -1,4 +1,4 @@
-"""Scrive Bussola.icon: sfera retinata come il sito di brOS, griglia e ago lisci."""
+"""Scrive Bussola.icon: sfera retinata come il sito di Pathfinder, griglia e ago lisci."""
 import json, math, pathlib
 DOC = pathlib.Path(__file__).parent / "Bussola.icon"; ASSETS = DOC / "Assets"; ASSETS.mkdir(parents=True, exist_ok=True)
 C, R = 512, 372           # centro e raggio del globo

@@ -1,4 +1,4 @@
-// The signing half of Bros's updater (Sources/Search/BrosFeed.swift reads it).
+// The signing half of Pathfinder's updater (Sources/Search/BrosFeed.swift reads it).
 //
 //   swift tools/bros-feed.swift keygen KEYFILE
 //       makes an Ed25519 key, keeps the private half in KEYFILE (mode 600) and

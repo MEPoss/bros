@@ -251,8 +251,8 @@ enum WhatsNew {
     }
 
     /// This version's card, when it has one.
-    /// Bros has no card of its own: Search's cards are for Search's versions,
-    /// which share Bros's numbers by chance.
+    /// Pathfinder has no card of its own: Search's cards are for Search's versions,
+    /// which share Pathfinder's numbers by chance.
     static var current: Release? { Brand.isFork ? nil : releases.first { $0.version == Updater.version } }
 
     /// Version strings in order: 1.0.10 after 1.0.9.
@@ -304,7 +304,7 @@ enum WhatsNew {
         let fixed: [String]
     }
 
-    /// Newest first: Bros's own notes, or Search's.
+    /// Newest first: Pathfinder's own notes, or Search's.
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [

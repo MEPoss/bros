@@ -107,8 +107,8 @@ enum SettingsIndex {
     ]
 
     static func group(_ id: String) -> SettingsGroup? { groups.first { $0.id == id } }
-    /// Bros has no mailing list or iPhone beta: those fields write to
-    /// Office Commun's service, which is not Bros's to ask for.
+    /// Pathfinder has no mailing list or iPhone beta: those fields write to
+    /// Office Commun's service, which is not Pathfinder's to ask for.
     private static func offered(group id: String) -> Bool { !(Brand.isFork && id == "news") }
 
     static func groups(of page: SettingsPanel.Page) -> [SettingsGroup] { groups.filter { $0.page == page && offered(group: $0.id) } }

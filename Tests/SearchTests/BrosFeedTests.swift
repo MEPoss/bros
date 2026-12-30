@@ -2,7 +2,7 @@ import CryptoKit
 import XCTest
 @testable import Search
 
-/// What Bros takes for one of its own updates (BrosFeed.swift).
+/// What Pathfinder takes for one of its own updates (BrosFeed.swift).
 final class BrosFeedTests: XCTestCase {
     private let key = Curve25519.Signing.PrivateKey()
     private var publicKey: String { key.publicKey.rawRepresentation.base64EncodedString() }

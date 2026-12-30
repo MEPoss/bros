@@ -39,7 +39,7 @@ final class Updater: ObservableObject {
         if overridden, let set = ProcessInfo.processInfo.environment["SEARCH_FEED"], let url = URL(string: set) {
             return url
         }
-        // Bros reads its own feed, on its own releases (BrosFeed).
+        // Pathfinder reads its own feed, on its own releases (BrosFeed).
         if Brand.isFork { return BrosFeed.feed }
         // An Intel Mac has a download of its own from 1.0.5 (build.sh,
         // SEARCH_ARCH=x86_64) and a feed beside it naming only Intel builds,
@@ -450,7 +450,7 @@ enum Swap {
         // No Team ID on this build means it was signed ad hoc — a development
         // build. Nothing is ever swapped in under an app that could not be
         // told apart from anything else.
-        // Bros has no team to check: its releases are held to the feed's
+        // Pathfinder has no team to check: its releases are held to the feed's
         // signature instead, which covers the hash of the ZIP (BrosFeed).
         let team = teamID(of: target)
         guard team != nil || Brand.isFork else { throw Refused.unsignedHere }
@@ -552,7 +552,7 @@ enum Swap {
         guard teamID(of: bundle) == team else { throw Refused.wrongTeam }
     }
 
-    /// A Bros bundle is trusted because the signed feed named its ZIP by hash:
+    /// A Pathfinder bundle is trusted because the signed feed named its ZIP by hash:
     /// it still has to be this app, newer, and a bundle whose own seal holds.
     private static func verifyFork(_ bundle: URL) throws {
         let plist = bundle.appendingPathComponent("Contents/Info.plist")
