@@ -8,6 +8,9 @@ enum AppIcon: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Shown in Settings. The raw values stay as they are: they name the files and the saved choice.
+    var name: String { self == .lexiGlass ? "Lexi" : rawValue }
+
     @MainActor var image: NSImage {
         if self != .standard, let url = Bundle.main.url(forResource: "icon-\(rawValue)", withExtension: "png"),
            let image = NSImage(contentsOf: url) { return image }
@@ -34,7 +37,7 @@ struct AppIconChoices: View {
                         Image(nsImage: images[icon] ?? NSImage())
                             .resizable()
                             .frame(width: 60, height: 60)
-                        Text(verbatim: icon.rawValue)
+                        Text(verbatim: icon.name)
                             .font(.system(size: 11.5, weight: on ? .medium : .regular))
                             .foregroundStyle(on ? Palette.ink : Palette.muted)
                         Circle().fill(Palette.ink).frame(width: 4, height: 4).opacity(on ? 1 : 0)
@@ -42,7 +45,7 @@ struct AppIconChoices: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(icon.rawValue)
+                .accessibilityLabel(icon.name)
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }

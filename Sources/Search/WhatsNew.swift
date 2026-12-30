@@ -314,7 +314,7 @@ enum WhatsNew {
               better: [], fixed: []),
         Notes(version: "1.0.11", date: "28 December 2026",
               headline: "Four more icons for the Dock.",
-              new: ["Settings › Appearance › App icon: Pathfinder's globe dressed as Skydeck, Meda, Pantry or Lexi Glass."],
+              new: ["Settings › Appearance › App icon: Pathfinder's globe dressed as Skydeck, Meda, Pantry or Lexi."],
               better: [], fixed: []),
         Notes(version: "1.0.10", date: "28 December 2026",
               headline: "A welcome that offers only what works.",
