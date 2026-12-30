@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.12", date: "30 December 2026",
+              headline: "Pathfinder makes an entrance.",
+              new: ["A compass needle looks for the north and wakes up the globe, with its own sound. It plays once, the first time this version opens. A click, Esc, Space or Return skips it."],
+              better: [], fixed: []),
         Notes(version: "1.0.11", date: "28 December 2026",
               headline: "Four more icons for the Dock.",
               new: ["Settings › Appearance › App icon: Pathfinder's globe dressed as Skydeck, Meda, Pantry or Lexi Glass."],

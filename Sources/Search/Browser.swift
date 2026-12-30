@@ -3138,7 +3138,7 @@ final class Browser: NSObject, ObservableObject {
             } else if prefs.agentsRefused {
                 announce("“Let coding agents use \(Brand.name)” was turned on outside Settings, and stays off")
             }
-            welcoming = !prefs.welcomed
+            welcoming = !prefs.welcomed || Intro.always
             newsShowing = WhatsNew.due(prefs: prefs, welcoming: welcoming)
             // Once a day, quietly: is there a newer one?
             Updater.shared.checkIfDue { [weak self] line in self?.announce(line) }

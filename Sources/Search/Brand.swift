@@ -12,7 +12,10 @@ enum Brand {
     /// would refuse the update, and lose its settings, passwords and sites.
     static let forkIdentifier = "app.bros.browser"
 
-    static var isFork: Bool { Bundle.main.bundleIdentifier == forkIdentifier }
+    /// The intro's test copy (intro-copy.sh) has an identifier of its own, so it opens beside the real one.
+    static let introIdentifier = forkIdentifier + ".intro"
+
+    static var isFork: Bool { [forkIdentifier, introIdentifier].contains(Bundle.main.bundleIdentifier) }
 
     /// The name shown in the app's own menus and windows.
     static var name: String { isFork ? "Pathfinder" : "Search" }

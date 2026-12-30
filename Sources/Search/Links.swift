@@ -172,6 +172,9 @@ final class Links: NSObject, NSApplicationDelegate {
             // Live folders fetched, and kept fresh (LiveFolders.swift).
             LiveFolders.start()
         }
+        // The intro, once (Intro.swift), unless a link or a file made this launch. Not `plain` below: macOS
+        // says no to that also when there is a window to restore, or the app was started from a terminal.
+        if Links.waiting.isEmpty { MainActor.assumeIsolated { Intro.shared.playIfDue() } }
         let plain = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool ?? true
         guard !plain else { return }
         DispatchQueue.main.async {

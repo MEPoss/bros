@@ -1460,6 +1460,8 @@ struct ContentView: View {
 
     private func dress(_ window: NSWindow) {
         browser.window = window
+        // Unseen until the intro covers the desktop, the one time it plays.
+        Intro.shared.hold(window)
         // Off screen at once, while a link's small window keeps the browser's
         // windows away (see Browsers.keepAway).
         Browsers.putAway()
@@ -1574,7 +1576,7 @@ struct ContentView: View {
             // away what is up in the window behind it, ⌘W close a tab there,
             // and a key typed while this window's field is on its way be held
             // for it.
-            if event.window is LauncherPanel { return event }
+            if event.window is LauncherPanel || event.window is IntroPanel { return event }
             guard mine(event) else { return event }
             guard event.type == .keyDown else {
                 // ⌃ with the tab numbers on it (Settings › Spaces & Pins) is

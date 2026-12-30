@@ -55,6 +55,7 @@ struct WelcomePanel: View {
     /// and Undo. Nothing changes unless it is pressed.
     @State private var arcSaid: String?
     @ObservedObject private var likeArc = LikeArc.shared
+    @ObservedObject private var intro = Intro.shared
 
     private var pages: Int { offersEmail ? 5 : 4 }
 
@@ -98,6 +99,8 @@ struct WelcomePanel: View {
     private var welcome: some View {
         VStack(spacing: 22) {
             Plate(size: 72)
+                .opacity(intro.flying ? 0 : 1)   // the intro brings it (Intro.swift)
+                .background(IntroLanding())
             VStack(spacing: 10) {
                 Text(verbatim: Brand.name)
                     .font(.system(size: 34, weight: .medium))

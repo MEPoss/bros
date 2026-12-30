@@ -298,6 +298,7 @@ enum Browsers {
         // A popup has no ContentView.dress() to tie the browser to its window;
         // tied here, before extensions hear of it (#408, lulkebit).
         browser.window = window
+        Intro.shared.hold(window)   // as in ContentView.dress
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         window.contentView = host
