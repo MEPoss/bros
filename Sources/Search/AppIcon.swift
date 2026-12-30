@@ -1,15 +1,21 @@
 import AppKit
 import SwiftUI
 
-/// Pathfinder's icon in the Dock. The alternatives quote other apps by the
-/// same author: their documents are in Icon/alternative.
+/// Pathfinder's icon in the Dock. One is the same in light, the
+/// others quote other apps by the same author: their documents are in Icon/alternative.
 enum AppIcon: String, CaseIterable, Identifiable {
-    case standard = "Pathfinder", skydeck = "Skydeck", meda = "Meda", pantry = "Pantry", lexiGlass = "Lexi Glass"
+    case standard = "Pathfinder", light = "Pathfinder Light", skydeck = "Skydeck", meda = "Meda", pantry = "Pantry", lexiGlass = "Lexi Glass"
 
     var id: String { rawValue }
 
     /// Shown in Settings. The raw values stay as they are: they name the files and the saved choice.
-    var name: String { self == .lexiGlass ? "Lexi" : rawValue }
+    var name: String {
+        switch self {
+        case .light: "Light"
+        case .lexiGlass: "Lexi"
+        default: rawValue
+        }
+    }
 
     @MainActor var image: NSImage {
         if self != .standard, let url = Bundle.main.url(forResource: "icon-\(rawValue)", withExtension: "png"),

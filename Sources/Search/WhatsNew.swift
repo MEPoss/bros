@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.14", date: "30 December 2026",
+              headline: "Pathfinder's icon, in light.",
+              new: ["Settings › Appearance › App icon: Light, the same globe on cream, all in oranges."],
+              better: [], fixed: []),
         Notes(version: "1.0.13", date: "30 December 2026",
               headline: "A welcome in Pathfinder's own colours.",
               new: ["The intro now ends in a blur of the icon's colours that becomes the window, with a new welcome inside. At the end it opens dot by dot on the browser."],

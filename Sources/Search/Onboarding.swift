@@ -76,7 +76,7 @@ struct Onboarding: View {
         sheet("What's new in \(Brand.name)", "Version \(Updater.version)") {
             points([
                 ("sparkles", "An entrance", "The one you have just seen, with its own sound. It plays only once."),
-                ("app.dashed", "Five icons for the Dock", "Pick one in Settings › Appearance › App icon."),
+                ("app.dashed", "Six icons for the Dock", "Pick one in Settings › Appearance › App icon."),
                 ("arrow.triangle.2.circlepath", "Your Macs, kept alike", "Sync Macs goes through a folder of yours, in Settings › General."),
             ])
         } buttons: {

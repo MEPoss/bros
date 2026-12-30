@@ -178,7 +178,7 @@ enum SettingsIndex {
               keys: ["look"], words: ["dark mode", "light mode", "theme", "system"], kind: .wide),
         .init(id: "app.icon", group: "theme", icon: "app",
               title: "App icon", detail: "The one in the Dock while \(Brand.name) is open",
-              keys: ["app.icon"], words: ["dock", "icon", "logo", "skydeck", "meda", "pantry", "lexi"], kind: .wide),
+              keys: ["app.icon"], words: ["dock", "icon", "logo", "light", "skydeck", "meda", "pantry", "lexi"], kind: .wide),
         .init(id: "pages.dusk", group: "theme", icon: "moon",
               title: "Darken pages that stay light", detail: "Pages with no dark look of their own are darkened too",
               more: "Sites with a dark look of their own already follow it. ⇧⌘D for the site you're on, ⌥⇧⌘D to pause everywhere.",
