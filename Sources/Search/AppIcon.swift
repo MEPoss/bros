@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Pathfinder's icon in the Dock. One is the same in light, the
+/// Pathfinder's icon. One is the same in light, the
 /// others quote other apps by the same author: their documents are in Icon/alternative.
 enum AppIcon: String, CaseIterable, Identifiable {
     case standard = "Pathfinder", light = "Pathfinder Light", skydeck = "Skydeck", meda = "Meda", pantry = "Pantry", lexiGlass = "Lexi Glass"
@@ -20,12 +20,13 @@ enum AppIcon: String, CaseIterable, Identifiable {
     @MainActor var image: NSImage {
         if self != .standard, let url = Bundle.main.url(forResource: "icon-\(rawValue)", withExtension: "png"),
            let image = NSImage(contentsOf: url) { return image }
-        return NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+        // Not from NSWorkspace, which gives the chosen icon once it is on the file.
+        return Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage
     }
 
-    /// Lasts while the app runs: changing the file on disk would break its seal.
+    /// In the Dock, in the Finder and wherever else the app shows up (IconKeeper.swift).
     @MainActor func apply() {
-        NSApplication.shared.applicationIconImage = self == .standard ? nil : image
+        IconKeeper.shared.use(self == .standard ? nil : rawValue)
     }
 }
 

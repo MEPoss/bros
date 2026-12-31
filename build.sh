@@ -233,7 +233,7 @@ rm -rf "$ICONDOC"
 cp -R Icon/bussola-globo/Bussola.icon "$ICONDOC"
 cp Icon/bussola-globo/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # The other icons Settings › Appearance offers (Icon/alternative/render.sh).
-cp Icon/alternative/png/icon-*.png "$APP/Contents/Resources/"
+cp Icon/alternative/png/icon-* "$APP/Contents/Resources/"
 # The sound of the intro (Sounds/intro.swift writes it, Intro.swift plays it).
 cp Sounds/intro.m4a "$APP/Contents/Resources/"
 # macOS 26's Dark, Clear and Tinted Dock styles read the icon from an asset

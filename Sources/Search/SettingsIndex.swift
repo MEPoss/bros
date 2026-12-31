@@ -177,7 +177,7 @@ enum SettingsIndex {
               title: "Appearance", detail: "Light, dark, or whatever the Mac is doing. Pages follow it too",
               keys: ["look"], words: ["dark mode", "light mode", "theme", "system"], kind: .wide),
         .init(id: "app.icon", group: "theme", icon: "app",
-              title: "App icon", detail: "The one in the Dock while \(Brand.name) is open",
+              title: "App icon", detail: "The one in the Dock, the Finder and Spotlight",
               keys: ["app.icon"], words: ["dock", "icon", "logo", "light", "skydeck", "meda", "pantry", "lexi"], kind: .wide),
         .init(id: "pages.dusk", group: "theme", icon: "moon",
               title: "Darken pages that stay light", detail: "Pages with no dark look of their own are darkened too",
