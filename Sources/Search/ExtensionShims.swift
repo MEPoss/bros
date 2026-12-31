@@ -39,6 +39,27 @@ enum ExtensionShims {
     /// Search's passkey patch, put first in every script an extension runs in
     /// a page's own world (see Passkeys.swift, and `first` in the script).
     nonisolated static let passkeys = "search-passkeys.js"
+    /// `requestIdleCallback` for a script an extension runs in a page's own
+    /// world. WebKit has none, and the shim's own stops at the extension's
+    /// worlds. Put only before scripts that name it: the page sees it too.
+    /// Video Speed Controller looks for the videos a page adds later with it,
+    /// and without it found none of Instagram's.
+    nonisolated static let idle = "search-idle.js"
+    nonisolated static let idlePage = #"""
+    (() => {
+      if (typeof window.requestIdleCallback === "function") return;
+      const { setTimeout, clearTimeout, Date } = window;
+      const put = (name, value) => Object.defineProperty(window, name, { value, writable: true, configurable: true, enumerable: true });
+      // Chrome's longest idle deadline is 50 ms.
+      put("requestIdleCallback", function requestIdleCallback(callback) {
+        return setTimeout(() => {
+          const start = Date.now();
+          callback({ didTimeout: false, timeRemaining: () => Math.max(0, 50 - (Date.now() - start)) });
+        }, 1);
+      });
+      put("cancelIdleCallback", function cancelIdleCallback(id) { clearTimeout(id); });
+    })();
+    """#
     /// The first line of a worker that already carries the shim.
     nonisolated static let marker = "/* Search: Chrome APIs WebKit lacks, filled in (ExtensionShims.swift) */"
     nonisolated static let ender = "/* Search: end of shim */"
@@ -53,7 +74,7 @@ enum ExtensionShims {
     /// extensions prepared before are prepared again.
     nonisolated private static let preparation = "8"
     nonisolated static let version: String = {
-        SHA256.hash(data: Data((script + PasskeyRelay.page + preparation).utf8)).prefix(8).map { String(format: "%02x", $0) }.joined() + (Store.testing ? "-test" : "")
+        SHA256.hash(data: Data((script + PasskeyRelay.page + idlePage + preparation).utf8)).prefix(8).map { String(format: "%02x", $0) }.joined() + (Store.testing ? "-test" : "")
     }()
 
     /// Chrome's least for a Manifest V3 extension's own pages, whatever its
@@ -213,8 +234,14 @@ enum ExtensionShims {
             for var entry in entries {
                 guard var js = entry["js"] as? [String] else { own.append(entry); continue }
                 if entry["css"] == nil, [[file], [passkeys, file], [contentFile], [passkeys, contentFile]].contains(js) { continue }
-                js.removeAll { $0 == file || $0 == contentFile || $0 == passkeys }
+                js.removeAll { $0 == file || $0 == contentFile || $0 == passkeys || $0 == idle }
                 if js.isEmpty, entry["css"] == nil { continue }
+                if (entry["world"] as? String)?.uppercased() == "MAIN", js.contains(where: { name in
+                    inside(name, of: folder).flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.contains("requestIdleCallback") == true
+                }) {
+                    try idlePage.write(to: folder.appendingPathComponent(idle), atomically: true, encoding: .utf8)
+                    js.insert(idle, at: 0)
+                }
                 entry["js"] = js
                 own.append(entry)
             }

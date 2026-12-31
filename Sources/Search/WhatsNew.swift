@@ -308,6 +308,10 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.17", date: "31 December 2026",
+              headline: "Video Speed Controller, on Instagram too.",
+              new: [], better: [],
+              fixed: ["Video Speed Controller finds the videos a page adds after it has loaded, as Instagram does: they had no speed panel and ignored its keys."]),
         Notes(version: "1.0.15", date: "31 December 2026",
               headline: "Colours for the sidebar, as vivid as you like.",
               new: ["A space's menu › Colour…: up to three colours, picked on a grid laid over the colours themselves, with how strongly they show and how much grain.",
