@@ -43,6 +43,9 @@ struct Space: Codable, Identifiable, Equatable {
     /// How strongly its colour or gradient washes the chrome (see
     /// SpaceStrength); nil, as every space from before has, for Subtle.
     var strength: SpaceStrength? = nil
+    /// Its theme (see SpaceTheme.swift), in place of both; nil, as every
+    /// space from before has, for the colour or gradient as they were.
+    var theme: SpaceTheme? = nil
 
     var profileID: UUID { profile ?? Profile.personalID }
 
@@ -58,6 +61,7 @@ struct Space: Codable, Identifiable, Equatable {
     /// Its colour, or nil for none — an index out of range from a newer
     /// Search included. With a gradient, the gradient's first colour.
     var tint: Color? {
+        if let spot = theme?.spots.first { return spot.colour(dark: false).vivid }
         if let gradient, gradient.usable { return gradient.lead }
         return colour > 0 && Spaces.colours.indices.contains(colour) ? Spaces.colours[colour] : nil
     }
@@ -747,6 +751,7 @@ extension Browser {
         spaces[at].colour = colour
         // A colour picked is the colour wanted: the gradient goes.
         spaces[at].gradient = nil
+        spaces[at].theme?.spots = []
         Spaces.write(spaces, profile: profileID)
     }
 
@@ -864,6 +869,8 @@ struct SpaceWash: View {
                 GradientWash(gradient: gradient, strength: strength)
                     .id(gradient)
                     .transition(.opacity)
+            case .theme(let theme)?:
+                ThemeWash(theme: theme)
             case nil:
                 EmptyView()
             }
@@ -899,7 +906,9 @@ struct SpaceDot: View {
     private var symbol: String { browser.makingSpace ? "plus" : space.symbol }
     private var key: String { browser.makingSpace ? "new" : "\(space.id.uuidString)-\(space.symbol)" }
     /// The space's colour, if it has one; none while a new one is being made.
-    private var tint: Color? { browser.makingSpace ? nil : space.tint }
+    /// None over a theme: the column already is that colour, and the icon
+    /// all but vanished into it.
+    private var tint: Color? { browser.makingSpace || browser.sideGreys != nil ? nil : space.tint }
 
     var body: some View {
         Button { SpaceMenu.show(for: browser) } label: {
@@ -907,7 +916,7 @@ struct SpaceDot: View {
                 Image(systemName: shown?.symbol ?? symbol)
                     .font(.system(size: 12, weight: .medium))
                     // Hovered as the doors beside it are (Door, idea 1034).
-                    .foregroundStyle(tint ?? (hovering ? Palette.ink.opacity(0.7) : Palette.muted))
+                    .foregroundStyle(tint ?? (hovering ? Palette.ink.opacity(0.7) : greys.muted))
                     .id(shown?.key ?? key)
                     // The way the tabs go: sideways in the column; in the bar
                     // across the top, up for the next space, down going back.
@@ -1024,6 +1033,8 @@ private struct SpaceButton: View {
     let current: Bool
     var squeezes = false
     @State private var hovering = false
+    /// As SpaceDot's: none over a theme.
+    private var tint: Color? { browser.sideGreys != nil ? nil : space.tint }
 
     var body: some View {
         Button {
@@ -1035,14 +1046,14 @@ private struct SpaceButton: View {
                 // all grey alike, coloured or not, so a coloured space's
                 // button didn't read as the one you're in.
                 // Hovered as the doors beside it are (Door, idea 1034).
-                .foregroundStyle(current ? (space.tint ?? Palette.ink) : hovering ? Palette.ink.opacity(0.7) : Palette.muted)
+                .foregroundStyle(current ? (tint ?? Palette.ink) : hovering ? Palette.ink.opacity(0.7) : greys.muted)
                 .opacity(current || hovering ? 1 : 0.75)
                 .frame(minWidth: squeezes ? 20 : 26, idealWidth: 26, maxWidth: 26, minHeight: 26, maxHeight: 26)
                 .background(
                     // The one on screen on a wash, of its colour if it has one.
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(current
-                              ? (space.tint.map { $0.opacity(0.18) } ?? greys.wash)
+                              ? (tint.map { $0.opacity(0.18) } ?? greys.wash)
                               : (hovering ? greys.hover : .clear))
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -1146,7 +1157,7 @@ enum SpaceMenu {
         let icon = NSMenuItem(title: "Icon", action: nil, keyEquivalent: "")
         icon.submenu = icons
         menu.addItem(icon)
-        // Everything the space can wear, in one popover (see SpaceLookPicker).
+        // Everything the space can wear, in one popover (see SpaceThemePicker).
         menu.addItem(item("Colour…") {
             // Once the menu has gone: a popover shown while it tracks closes with it.
             DispatchQueue.main.async { SpaceLookPopover.show(for: browser) }

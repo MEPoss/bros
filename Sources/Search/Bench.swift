@@ -5490,6 +5490,20 @@ final class Bench {
                 browser.setSpaceGradient(browser.spaceID, to: colours.isEmpty ? nil : SpaceGradient(
                     colours: colours, angle: request["angle"] as? Double ?? SpaceGradient.defaultAngle,
                     grain: request["grain"] as? Bool ?? false))
+            case "theme":
+                // The space on screen's theme, as the picker sets it: spots
+                // as [x, y], and what else is given; side: light, dark or app.
+                if let side = request["side"] as? String { browser.setSideLook(browser.spaceID, to: side == "app" ? nil : Look(rawValue: side)) }
+                if let spots = request["spots"] as? [[Double]] {
+                    guard spots.allSatisfy({ $0.count == 2 }) else { answer(["error": "spots are [x, y]"]); return }
+                    if spots.isEmpty { browser.clearColour(browser.spaceID) } else {
+                        browser.editTheme(browser.spaceID) { theme in
+                            theme.spots = spots.prefix(SpaceTheme.most).map { .init(x: $0[0], y: $0[1]) }
+                            if let value = request["intensity"] as? Double { theme.intensity = value }
+                            if let value = request["grain"] as? Double { theme.grain = value }
+                        }
+                    }
+                }
             case "menu":
                 // A space chosen from the space's menu, by its title, as a click would.
                 let menu = SpaceMenu.menu(for: browser)
@@ -5534,6 +5548,7 @@ final class Bench {
                         case .colour(let colour)?:
                             guard let c = NSColor(Spaces.colours[colour]).usingColorSpace(.sRGB) else { return [] }
                             return [strength.tone(OKLab(r: c.redComponent, g: c.greenComponent, b: c.blueComponent), dark: dark).hex]
+                        case .theme(let theme)?: return theme.spots.map { $0.colour(dark: dark).hex }
                         case nil: return []
                         }
                     }
@@ -5547,7 +5562,7 @@ final class Bench {
                      "strength": space.washStrength.rawValue]
                 },
                 // The Colour… picker as it would open on the space on screen
-                // (SpaceLookPicker): what is ringed and the preview's name.
+                // (SpaceThemePicker): what is ringed and the preview's name.
                 "picker": { () -> [String: Any] in
                     let kind: String, ringed: String
                     switch browser.space.lookChoice {

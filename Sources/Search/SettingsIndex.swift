@@ -766,8 +766,8 @@ enum SettingsIndex {
               title: "Search a site from the address field", detail: "Always there: type red, then Tab, and search Reddit",
               keys: ["search.sites"], words: ["tab to search", "site search"], kind: .note, findOnly: true),
         .init(id: "note.spaceGradient", group: "spaces", icon: "paintpalette",
-              title: "A space's colour or gradient", detail: "Always there with Spaces: the space's menu › Colour…, one colour or a gradient",
-              keys: ["spaces.gradient"], words: ["gradient", "theme", "colour", "color", "tint", "grain", "arc"], kind: .note, findOnly: true),
+              title: "A space's colour or gradient", detail: "With Spaces: the space's menu › Colour…: its colours, grain, and a light or dark sidebar",
+              keys: ["spaces.gradient"], words: ["gradient", "theme", "colour", "color", "tint", "grain", "arc", "light sidebar", "dark sidebar", "vivid"], kind: .note, findOnly: true),
         .init(id: "note.sharedpins", group: "pins", icon: "pin",
               title: "Pins in every space", detail: "Always there with Spaces: right-click a pin › Keep in Every Space",
               keys: ["pins.shared"], words: ["favorites", "shared pins"], kind: .note, findOnly: true),
@@ -834,8 +834,7 @@ enum SettingsIndex {
         case "tabs.clickAddressOnly": return !(prefs.tabClickKeepsName && prefs.addressLine && !prefs.iconColumn)
         case "tabs.liquid": return LiquidTab.available && !(prefs.sidebar && prefs.sideIcons)
         case "window.glass.style": return prefs.glass && GlassStyle.liquidAvailable
-        // With spaces on they are in the space's Colour…, beside its colour.
-        case "window.glass.clear", "window.glass.grain": return prefs.glass && !prefs.usesSpaces
+        case "window.glass.clear", "window.glass.grain": return prefs.glass
         case "pins.folders": return prefs.sidebar && prefs.listsPins
         case "sidebar.foldIcons": return prefs.sidebar && !prefs.sideHides
         case "bookmarks.side": return prefs.sidebar && prefs.bookmarksBar
@@ -863,7 +862,7 @@ enum SettingsIndex {
         case "sidebar.roomy", "sidebar.doorsUp", "sidebar.foldButton", "sidebar.narrowIcons": return "Only with titles in the column"
         case "tabs.liquid": return LiquidTab.available ? "Only with titles in the column, or the tabs across the top" : "Liquid Glass needs macOS 26"
         case "window.glass.style": return GlassStyle.liquidAvailable ? "Only with Glass on" : "Liquid Glass needs macOS 26"
-        case "window.glass.clear", "window.glass.grain": return "With spaces on, in the space's menu › Colour…"
+        case "window.glass.clear", "window.glass.grain": return "Only with Glass on"
         case "sidebar.foldIcons": return "Only with the column down a side and not hidden until the edge"
         case "icloud.erase": return "Only while Sync with iCloud is on"
         case "tabs.clickKeepsName": return "Only with the address bar always shown, and titles in the column or tabs across the top"

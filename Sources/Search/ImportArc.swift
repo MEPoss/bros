@@ -36,6 +36,9 @@ struct ArcSidebar: Equatable {
         /// that keeps one (Zen's space themes); Arc's spaces come without.
         var colour = 0
         var gradient: SpaceGradient? = nil
+        /// The icons above this space alone, for a browser that keeps them
+        /// by space (Zen's Essentials); nil takes its profile's.
+        var favorites: [Item]? = nil
     }
     /// The icons at the top, shared by every space of their profile.
     var favorites: [Item]

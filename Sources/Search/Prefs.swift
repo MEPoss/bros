@@ -354,8 +354,8 @@ final class Preferences: ObservableObject {
     /// How see-through the glass is: nought, as much of the space's colour
     /// as glass takes (GlassGround.mostTint); one, the glass alone, frosted,
     /// with no colour and no dimming over what shows through. The blur
-    /// itself is always there. Chosen in the space's Colour…
-    /// (SpaceLookPicker), or in Settings with spaces off.
+    /// itself is always there. A space with a theme has its own
+    /// instead (SpaceTheme.swift).
     @Published var glassClear: Double {
         didSet { store.set(glassClear, forKey: "window.glass.clear") }
     }

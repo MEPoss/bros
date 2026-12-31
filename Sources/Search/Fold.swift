@@ -432,6 +432,7 @@ struct Fold: View {
                 // than from the row's edge.
                 TabBar(browser: browser)
                     .modifier(FoldShadow(y: 4, behind: true, strength: browser.peeking ? 1 : 0))
+                    .sideDressed(browser)
                     .offset(y: browser.peeking ? 0 : -Metrics.strip)
                     .allowsHitTesting(browser.peeking)
             }
@@ -476,6 +477,7 @@ struct Fold: View {
                         .modifier(FoldShadow(x: onRight ? -4 : 4, behind: true,
                                              strength: browser.folded && browser.peeking ? 1 : 0,
                                              ground: !browser.glassUnder, corner: floating ? Metrics.cardRadius : 0))
+                        .sideDressed(browser)
                         // Folded away beside a page that is a card, the
                         // page has the whole window, and the column comes
                         // out over it as a card of its own, as Arc's does:

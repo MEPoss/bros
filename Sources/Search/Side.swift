@@ -31,7 +31,7 @@ struct SideBar: View {
     /// column, whose edge to pull stands just past it.
     var corner: CGFloat = 0
     /// The greys for that ground, handed down to every row, pin and door.
-    private var greys: Greys { onFrame ? .frame : .white }
+    private var greys: Greys { browser.sideGreys ?? (onFrame ? .frame : .white) }
 
     @Namespace private var pill
     /// The live tab's glass, when it is glass (LiquidTab.swift).
@@ -1969,7 +1969,7 @@ private struct PinSquare: View, Equatable {
     /// grey until the square is live or under the pointer.
     private var pinLetter: Color {
         if live || prefs.highContrastText { return Palette.ink }
-        return hovering ? Palette.ink.opacity(0.7) : Palette.muted
+        return hovering ? Palette.ink.opacity(0.7) : greys.muted
     }
 
     var body: some View {
@@ -2271,7 +2271,7 @@ private struct SideRow: View, Equatable {
                         // a grouped tab's page while it is open (closeTab).
                         Image(systemName: tab.pin != nil || (putsAway && !tab.asleep) ? "minus" : "xmark")
                             .font(.system(size: 8, weight: .semibold))
-                            .foregroundStyle(Palette.muted)
+                            .foregroundStyle(greys.muted)
                             .frame(width: 15, height: 15)
                             .background(Palette.ink.opacity(0.07), in: Circle())
                             .transition(.opacity)
@@ -2417,6 +2417,7 @@ struct Quiet: View {
 /// draws it over its Today tabs, with Clear at its end under the pointer:
 /// the tabs below it closed, everything above it left as it was.
 struct KeepLine: View {
+    @Environment(\.greys) private var greys
     static let height: CGFloat = 18
     /// How many are drawn in the column, for the bench (`columnscroll`):
     /// not the map's (inSpaceMap). Test runs only.
@@ -2441,7 +2442,7 @@ struct KeepLine: View {
                         Text("Clear")
                             .font(.system(size: 11))
                     }
-                    .foregroundStyle(Palette.muted)
+                    .foregroundStyle(greys.muted)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -2464,6 +2465,7 @@ struct KeepLine: View {
 /// it was before it could be pressed, with the cross's faint disc behind
 /// it only while the pointer is on it.
 struct Speaker: View {
+    @Environment(\.greys) private var greys
     @ObservedObject var tab: Tab
 
     @State private var hovering = false
@@ -2472,7 +2474,7 @@ struct Speaker: View {
         Button(action: tab.toggleMute) {
             Image(systemName: tab.muted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 .font(.system(size: 8))
-                .foregroundStyle(Palette.muted)
+                .foregroundStyle(greys.muted)
                 .frame(width: 15, height: 15)
                 .background(Palette.ink.opacity(hovering ? 0.07 : 0), in: Circle())
                 .contentShape(Circle())
@@ -2512,7 +2514,7 @@ struct Door: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(on ? Palette.ink : (hovering ? Palette.ink.opacity(0.7) : Palette.muted))
+                .foregroundStyle(on ? Palette.ink : (hovering ? Palette.ink.opacity(0.7) : greys.muted))
                 .offset(x: nudge)
                 .frame(width: 26, height: 26)
                 .background(

@@ -3090,6 +3090,8 @@ final class Browser: NSObject, ObservableObject {
     /// Whether it has taken in the open tabs every window lists, and says
     /// its own to the others (see Twins.swift); and whether it is about to.
     var twinsJoined = false
+    /// A theme being picked, to be written once it is still (SpaceTheme.swift).
+    var themeWrite: DispatchWorkItem?
     var twinsDue = false
     /// The first browser does what is done once for the app.
     private static var booted = false
@@ -3952,8 +3954,9 @@ final class Browser: NSObject, ObservableObject {
             // The pins this space had before any of this, for telling a
             // favourite that is already here from one this import is adding.
             let had = defs
-            // A space's own profile's favourites, as Arc shows them above it.
-            let favourites = target.space.flatMap { sidebar.favoritesByProfile[$0.profile] } ?? sidebar.favorites
+            // A space's own favourites, as Zen keeps its Essentials, or its
+            // profile's, as Arc shows them above it.
+            let favourites = target.space.flatMap { $0.favorites ?? sidebar.favoritesByProfile[$0.profile] } ?? sidebar.favorites
             // A favourite whose site is already pinned is the pin you have,
             // however far it has gone from the address it was pinned at: Gmail
             // pinned at mail.google.com answers at mail.google.com/mail/u/0/,

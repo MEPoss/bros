@@ -4,6 +4,7 @@ import SwiftUI
 /// slides from the tab you left to the tab you picked rather than blinking out
 /// of one and into the other.
 struct TabBar: View {
+    @Environment(\.greys) private var greys
     /// The room kept at the start for the window's buttons: none to speak of
     /// in full screen, where macOS takes them away (idea 184).
     private var lights: CGFloat { browser.fullScreen ? 12 : Metrics.lights }
@@ -241,7 +242,7 @@ struct TabBar: View {
                     Button { browser.launch() } label: {
                         Image(systemName: "plus")
                             .font(.system(size: 10, weight: .medium))
-                            .foregroundStyle(Palette.muted)
+                            .foregroundStyle(greys.muted)
                             .frame(width: 15, height: 15)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 6)
@@ -1090,7 +1091,7 @@ private struct TabPill: View, Equatable {
                 if live && hovering {
                     Image(systemName: crossSymbol)
                         .font(.system(size: 8, weight: .semibold))
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(greys.muted)
                         .frame(width: 15, height: 15)
                         .background(Palette.ink.opacity(0.07), in: Circle())
                         .help(crossHelp)
@@ -1182,7 +1183,7 @@ private struct TabPill: View, Equatable {
                     if hovering {
                         Image(systemName: crossSymbol)
                             .font(.system(size: 8, weight: .semibold))
-                            .foregroundStyle(Palette.muted)
+                            .foregroundStyle(greys.muted)
                             .frame(width: 15, height: 15)
                             .background(Palette.ink.opacity(0.07), in: Circle())
                             .help(crossHelp)

@@ -96,6 +96,27 @@ struct Greys {
                              washOnTile: shade(0.0324, 0.0452), hoverOnTile: shade(0.0108, 0.0169),
                              muted: shade(0.4241, 0.5459), faint: shade(0.1309, 0.2649))
 
+    /// Over a space's theme (SpaceTheme.swift), at half its colour or more.
+    /// The live tab is lit rather than shaded, in a light column too, as
+    /// Arc's is: a grey over a vivid colour only dirtied it. The quiet inks
+    /// are stronger, the ground being darker than white or lighter than
+    /// black (checked in SpaceThemeTests).
+    static let themed = Greys(wash: lit(0.42, 0.12), hover: lit(0.24, 0.07), tile: lit(0.30, 0.08), pinLive: lit(0.55, 0.17),
+                              washOnTile: lit(0.20, 0.05), hoverOnTile: lit(0.08, 0.02),
+                              muted: shade(0.72, 0.86), faint: shade(0.50, 0.62))
+
+    /// The same under half its colour: the plain greys for the tabs, and
+    /// inks a little stronger than the plain ones, the ground being tinted.
+    static let tinted = Greys(wash: frame.wash, hover: frame.hover, tile: frame.tile, pinLive: frame.pinLive,
+                              washOnTile: frame.washOnTile, hoverOnTile: frame.hoverOnTile,
+                              muted: shade(0.66, 0.74), faint: shade(0.44, 0.50))
+
+    private static func lit(_ light: CGFloat, _ dark: CGFloat) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            NSColor(white: 1, alpha: appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light)
+        })
+    }
+
     private static func shade(_ light: CGFloat, _ dark: CGFloat) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua

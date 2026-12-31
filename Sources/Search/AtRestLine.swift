@@ -8,7 +8,8 @@ struct AtRestLine: View {
     let rest: AtRest
     var size: CGFloat
     var ink: Color = Palette.ink
-    var dim: Color = Palette.muted
+    @Environment(\.greys) private var greys
+    private var dim: Color { greys.muted }
     /// Across the top, where a tab is a few words wide: an open lock says
     /// "Not secure" in the room of one letter (the words are its tooltip),
     /// and the registrable domain alone stands for the host.

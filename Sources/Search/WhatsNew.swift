@@ -308,6 +308,12 @@ enum WhatsNew {
     static var notes: [Notes] { Brand.isFork ? brosNotes : searchNotes }
 
     static let brosNotes: [Notes] = [
+        Notes(version: "1.0.15", date: "31 December 2026",
+              headline: "Colours for the sidebar, as vivid as you like.",
+              new: ["A space's menu › Colour…: up to three colours, picked on a grid laid over the colours themselves, with how strongly they show and how much grain.",
+                    "The sidebar can be light, dark or like the app, whatever Settings and the rest are. Each space has its own."],
+              better: ["The glass's Transparency and Grain are in Settings with spaces on too."],
+              fixed: ["Essentials brought over from Zen go to the space Zen shows them in, not to every space."]),
         Notes(version: "1.0.14", date: "30 December 2026",
               headline: "Pathfinder's icon, in light.",
               new: ["Settings › Appearance › App icon: Light, the same globe on cream, all in oranges."],

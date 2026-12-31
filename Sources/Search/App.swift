@@ -649,14 +649,16 @@ struct ContentView: View {
             if fullscreenTab != nil {
                 Color.black
             } else if browser.glassy {
-                GlassGround(prefs: browser.prefs, look: browser.wash)
+                GlassGround(prefs: browser.prefs, look: browser.wash).sideDressed(browser)
+            } else if cards {
+                Palette.frame.sideDressed(browser)
             } else {
-                cards ? Palette.frame : Palette.ground
+                Palette.ground
             }
             // As cards, the column, the bookmarks bar and the gaps around the
             // page share that ground, so the space's colour washes all of it
             // alike. Edge to edge the column and the strip bring their own.
-            if cards && !browser.glassy { SpaceWash(look: browser.wash) }
+            if cards && !browser.glassy { SpaceWash(look: browser.wash).sideDressed(browser) }
 
             // One stage, always. It starts beside the column and under the
             // strip, not behind them — a page sliding beneath floating chrome
@@ -716,6 +718,10 @@ struct ContentView: View {
 
             if !browser.prefs.sidebar, !browser.folded, fullscreenTab == nil {
                 TabBar(browser: browser)
+                    // The strip lies on the window's ground, which is the
+                    // page's too: light or dark of its own, it brings one.
+                    .background { if browser.sideLook != nil, !browser.glassy { Palette.ground } }
+                    .sideDressed(browser)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
 
@@ -723,6 +729,7 @@ struct ContentView: View {
             // there on the window's ground above the page's card, and no wider.
             if barShown {
                 BookmarksBar(browser: browser, bookmarks: browser.bookmarks, onFrame: cards)
+                    .sideDressed(browser)
                     .padding(.leading, sideOnRight ? farGap : chrome.width)
                     .padding(.trailing, sideOnRight ? chrome.width : farGap)
                     .padding(.top, band)
@@ -1198,6 +1205,10 @@ struct ContentView: View {
                 browser.paintGround(window)
             }
             .onChange(of: browser.glassy) { _, _ in browser.paintGround(window) }
+            .onChange(of: browser.sideLook) { _, _ in
+                browser.paintGround(window)
+                browser.dressLights(window)
+            }
             // The lights sit on the strip's middle, which moves with its height.
             .onChange(of: browser.prefs.compactStrip) { _, _ in
                 DispatchQueue.main.async { Lights.refresh(window); measureLights() }
@@ -1493,6 +1504,7 @@ struct ContentView: View {
         if reveal == nil { reveal = FullScreenReveal(window: window, browser: browser) }
         if browser.fullScreen { reveal?.entering() }
         browser.paintGround(window)
+        browser.dressLights(window)
         // The strip does the dragging, so the page underneath can't be grabbed
         // by accident while selecting text.
         window.isMovableByWindowBackground = false

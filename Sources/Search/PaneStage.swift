@@ -265,8 +265,10 @@ final class PaneStage: NSView {
         if let monitor { NSEvent.removeMonitor(monitor) }
     }
 
+    /// Clear with the pages as cards, as `paint` has it: the ground showed
+    /// at their round corners, a dark speck on a space's bright theme.
     override func updateLayer() {
-        layer?.backgroundColor = Palette.NS.ground.cgColor
+        layer?.backgroundColor = corner > 0 ? NSColor.clear.cgColor : Palette.NS.ground.cgColor
     }
 
     // MARK: - what is shown

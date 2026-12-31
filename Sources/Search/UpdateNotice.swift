@@ -71,7 +71,7 @@ struct UpdateNoticeRow: View {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.down.circle")
                             .font(.system(size: 12))
-                            .foregroundStyle(Palette.muted)
+                            .foregroundStyle(greys.muted)
                         title(shown.kind)
                     }
                     title(shown.kind)
@@ -117,7 +117,7 @@ struct UpdateNoticeRow: View {
             .font(.system(size: prefs.sideTitle))
             .lineLimit(1)
             .truncationMode(.tail)
-            .foregroundStyle(hovering ? Palette.ink.opacity(0.7) : Palette.muted)
+            .foregroundStyle(hovering ? Palette.ink.opacity(0.7) : greys.muted)
     }
 }
 

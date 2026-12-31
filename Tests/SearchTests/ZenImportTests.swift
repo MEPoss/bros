@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import XCTest
 import SQLite3
@@ -164,6 +165,80 @@ final class ZenImportTests: XCTestCase {
         XCTAssertEqual(sidebar.spaces[2].pinned.count, 0)
         XCTAssertEqual(sidebar.spaces[2].symbol, "briefcase")
         XCTAssertEqual(sidebar.pinnedCount, 7)
+    }
+
+    /// Two spaces, each with a container of its own, as Work and Personal
+    /// signed in apart; the last Essential is in no space's container.
+    static func containersFixture() -> [String: Any] {
+        func essential(_ url: String, container: Int, space: String) -> [String: Any] {
+            ["entries": [["url": url, "title": url]], "index": 1, "pinned": true, "zenEssential": true,
+             "userContextId": container, "zenWorkspace": space]
+        }
+        return [
+            "spaces": [["uuid": "{work}", "name": "Work", "containerTabId": 2],
+                       ["uuid": "{home}", "name": "Personal", "containerTabId": 1]],
+            "tabs": [essential("https://chat.example/", container: 2, space: "{work}"),
+                     essential("https://claude.example/", container: 2, space: "{work}"),
+                     essential("https://claude.example/", container: 1, space: "{home}"),
+                     // Zen goes by the container, not the space it was last in.
+                     essential("https://music.example/", container: 1, space: "{work}"),
+                     essential("https://loose.example/", container: 0, space: "{work}")],
+        ]
+    }
+
+    func testZenEssentialsGoOnlyToTheSpacesThatShowThem() throws {
+        let sidebar = try XCTUnwrap(Zen.parse(Self.containersFixture()))
+        XCTAssertEqual(sidebar.spaces[0].favorites?.compactMap { $0.url.host() }, ["chat.example", "claude.example", "loose.example"])
+        XCTAssertEqual(sidebar.spaces[1].favorites?.compactMap { $0.url.host() }, ["claude.example", "music.example"])
+        XCTAssertEqual(sidebar.favorites.count, 4, "counted once each")
+
+        // No containers: every space shows them all.
+        let plain = try XCTUnwrap(Zen.parse(Self.sidebarFixture()))
+        XCTAssertEqual(plain.spaces.map { $0.favorites?.count }, [2, 2, 2])
+    }
+
+    /// All the way to the pins: each space has its own, and nothing twice.
+    @MainActor
+    func testTakingZenSpacesPinsEachSpacesOwnEssentials() throws {
+        TestWorld.enter()
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+        let browser = Browser(record: WindowRecord())
+        let spacesBefore = browser.spaces, homeBefore = browser.homeSpaceID, usedSpaces = browser.prefs.usesSpaces
+        var made: [UUID] = []
+        defer {
+            // The spaces replace this window's untouched home: put back.
+            Profiles.shared.rehome(browser.profileID, to: homeBefore)
+            for id in made { Pins.forget(id); Session.erase(space: id) }
+            browser.spaces = spacesBefore
+            Spaces.write(spacesBefore, profile: browser.profileID)
+            browser.prefs.usesSpaces = usedSpaces
+            Disk.drain()
+        }
+        var top = Self.containersFixture()
+        let work = "Work \(UUID().uuidString.prefix(6))", home = "Home \(UUID().uuidString.prefix(6))"
+        top["spaces"] = [["uuid": "{work}", "name": work, "containerTabId": 2],
+                         ["uuid": "{home}", "name": home, "containerTabId": 1]]
+        let sidebar = try XCTUnwrap(Zen.parse(top))
+        XCTAssertEqual(browser.takeArc(sidebar).pins, 5)
+        made = Spaces.read().filter { $0.name == work || $0.name == home }.map(\.id)
+        func homes(_ name: String) throws -> [String] {
+            Pins.defs(try XCTUnwrap(Spaces.read().first { $0.name == name }).id).map(\.home)
+        }
+        XCTAssertEqual(try homes(work), ["https://chat.example/", "https://claude.example/", "https://loose.example/"])
+        XCTAssertEqual(try homes(home), ["https://claude.example/", "https://music.example/"])
+        XCTAssertEqual(browser.takeArc(sidebar).pins, 0, "nothing twice")
+    }
+
+    func testZenEssentialsAreSharedWhenZenSharesThem() throws {
+        let profile = scratch.appendingPathComponent("shared", isDirectory: true)
+        try FileManager.default.createDirectory(at: profile, withIntermediateDirectories: true)
+        try Self.mozlz4(json: Self.containersFixture()).write(to: profile.appendingPathComponent("zen-sessions.jsonlz4"))
+        XCTAssertEqual(Zen.sidebar(inProfile: profile)?.spaces[1].favorites?.count, 2, "apart unless turned off")
+        try Data("user_pref(\"zen.workspaces.separate-essentials\", false);\n".utf8).write(to: profile.appendingPathComponent("prefs.js"))
+        let sidebar = try XCTUnwrap(Zen.sidebar(inProfile: profile))
+        XCTAssertNil(sidebar.spaces[0].favorites)
+        XCTAssertEqual(sidebar.favoritesByProfile["Default"]?.count, 4)
     }
 
     func testZenProfileReadsTheFileThenItsBackups() throws {

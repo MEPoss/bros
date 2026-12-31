@@ -141,13 +141,14 @@ struct BookmarksBar: View {
 
     /// The » at the bar's end, when some don't fit: a menu of those.
     struct More: View {
+        @Environment(\.greys) private var greys
         let act: () -> Void
         @State private var hovering = false
 
         var body: some View {
             Image(systemName: "chevron.right.2")
                 .font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(Palette.muted)
+                .foregroundStyle(greys.muted)
                 .frame(width: 22, height: 22)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(hovering ? Palette.hover : .clear))
                 .contentShape(Rectangle())
@@ -163,6 +164,7 @@ struct BookmarksBar: View {
     /// square as tall as the others, its address on hover; with icons only
     /// (idea 980) every bookmark is, its name on hover.
     struct Item: View {
+        @Environment(\.greys) private var greys
         let node: Bookmark
         var iconsOnly = false
         let act: () -> Void
@@ -186,7 +188,7 @@ struct BookmarksBar: View {
                 if node.isFolder {
                     Image(systemName: "folder")
                         .font(.system(size: 10.5))
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(greys.muted)
                 } else {
                     Mark(icon: Favicons.shared.cached(for: node.address), letter: String((node.host ?? "•").prefix(1)).uppercased(), size: 13)
                 }
@@ -201,7 +203,7 @@ struct BookmarksBar: View {
                 if node.isFolder {
                     Image(systemName: "chevron.down")
                         .font(.system(size: 7.5, weight: .semibold))
-                        .foregroundStyle(Palette.faint)
+                        .foregroundStyle(greys.faint)
                 }
             }
             .padding(.horizontal, bare ? 0 : 8)
@@ -355,7 +357,7 @@ struct SideBookmarks: View {
                             // that folds open in place, as the pinned ones do.
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 8, weight: .semibold))
-                                .foregroundStyle(Palette.muted)
+                                .foregroundStyle(greys.muted)
                         }
                     }
                     .padding(.horizontal, 10)
@@ -393,7 +395,7 @@ struct SideBookmarks: View {
             if node.isFolder {
                 Image(systemName: "folder")
                     .font(.system(size: compact ? 12 : 11))
-                    .foregroundStyle(Palette.muted)
+                    .foregroundStyle(greys.muted)
             } else {
                 // Letters or icons, as the tabs show them.
                 Mark(icon: prefs.glyph == .icons ? Favicons.shared.cached(for: node.address) : nil,

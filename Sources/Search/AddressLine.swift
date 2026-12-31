@@ -69,7 +69,7 @@ struct AddressLine: View {
                     AddressField(browser: browser, size: 12)
                 } else {
                     Text(address.isEmpty ? "Search or enter address" : address)
-                        .foregroundStyle(address.isEmpty ? Palette.faint : Palette.muted)
+                        .foregroundStyle(address.isEmpty ? greys.faint : greys.muted)
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Spacer(minLength: 0)
@@ -132,7 +132,7 @@ struct AddressLine: View {
             Button(action: action) {
                 Image(systemName: symbol)
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Palette.muted)
+                    .foregroundStyle(greys.muted)
                     .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }

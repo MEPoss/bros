@@ -21,9 +21,8 @@ import SwiftUI
 // far too faint to read on glass, so on glass they leave it out and the
 // glass wears the colour instead, once, under all of them. Transparency
 // takes the colour off, down to the glass alone; the blur is always whole.
-// Transparency and Grain are chosen where the colour is, in the space's
-// Colour… (see SpaceLookPicker), and hold for every space; with spaces off,
-// where there is no Colour…, in Settings under Glass.
+// Transparency and Grain are in Settings under Glass, and hold for every
+// space but one with a theme, which has its own (see SpaceTheme.swift).
 
 extension Browser {
     /// Whether this window is glass right now.
@@ -44,7 +43,13 @@ extension Browser {
             window.backgroundColor = .clear
         } else {
             window.isOpaque = true
-            window.backgroundColor = asCards ? Palette.NS.frame : Palette.NS.ground
+            let ground = asCards ? Palette.NS.frame : Palette.NS.ground
+            // The column light in a dark app, or the other way: its ground's.
+            window.backgroundColor = sideLook?.appearance.map { look in
+                var fixed = ground
+                look.performAsCurrentDrawingAppearance { fixed = NSColor(cgColor: ground.cgColor) ?? ground }
+                return fixed
+            } ?? ground
         }
     }
 }
@@ -71,8 +76,14 @@ struct GlassGround: View {
             // The blur is always whole; Transparency takes the colour off it,
             // down to the glass alone.
             material
-            tint.opacity((1 - prefs.glassClear) * Self.mostTint)
-            if prefs.glassGrain > 0 {
+            // A theme says for itself how much it covers, all of the glass if
+            // asked, and what grain it has (SpaceTheme.swift).
+            if case .theme(let theme)? = look {
+                ThemeWash(theme: theme)
+            } else {
+                tint.opacity((1 - prefs.glassClear) * Self.mostTint)
+            }
+            if !themed, prefs.glassGrain > 0 {
                 Image(nsImage: Grain.tile)
                     .resizable(resizingMode: .tile)
                     .opacity(prefs.glassGrain * Self.mostGrain)
@@ -81,6 +92,8 @@ struct GlassGround: View {
         .allowsHitTesting(false)
         .animation(Motion.quick, value: look)
     }
+
+    private var themed: Bool { if case .theme? = look { true } else { false } }
 
     @ViewBuilder private var material: some View {
         if prefs.glassStyle == .liquid, #available(macOS 26, *) {
@@ -124,7 +137,10 @@ private struct BehindWindow: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+    /// Light or dark as the column is, which may not be the window's.
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.appearance = NSAppearance(named: context.environment.colorScheme == .dark ? .darkAqua : .aqua)
+    }
 }
 
 /// The glass's kind: the Mac's frosted blur, or Liquid Glass.
@@ -159,5 +175,7 @@ private struct LiquidGlass: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ view: NSGlassEffectView, context: Context) {}
+    func updateNSView(_ view: NSGlassEffectView, context: Context) {
+        view.appearance = NSAppearance(named: context.environment.colorScheme == .dark ? .darkAqua : .aqua)
+    }
 }

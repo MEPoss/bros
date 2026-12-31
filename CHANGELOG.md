@@ -13,6 +13,7 @@ in [ROADMAP.md](ROADMAP.md).
 
 ### Added
 
+- A space's Colour… is now a theme, picked as in Arc: up to three colours on a grid of dots laid over the colours themselves, with ready ones under it, how strongly they cover the sidebar, up to all of it on glass too, and how much grain; and the sidebar light, dark or like the app, so it can be light while Settings and the rest are dark. Each space has its own, and it syncs. A space whose Colour… isn't touched looks as it did. The glass's own Transparency and Grain are in Settings › Glass with spaces on too
 - Settings › Keyboard & Mouse › Backspace goes back, off unless turned on: ⌫ goes back a page and ⇧⌫ forward, as older browsers did, only when you aren't typing in a field or editable text and with no other key held. Pages already open follow the switch at once. Found by searching Settings for "backspace". `python3 Tests/backspace_back.py` (idea 1120)
 - Settings › Spaces & Pins › Hide the page behind the field, off unless turned on: ⌘T's and ⌘L's field comes over a plain ground, the page out of sight, instead of the page dimmed and showing through, which some find busy. With The field in the middle of the window too. A plain cover, nothing worked out from the page, so it costs nothing while the page moves. (idea 1061)
 

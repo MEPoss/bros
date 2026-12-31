@@ -5,8 +5,8 @@ import SQLite3
 // Zen's sidebar, read: its spaces (Zen calls them workspaces), what is
 // pinned in each, its folders, and the Essentials above them all. They come
 // in the way Arc's do (see ImportArc.swift and Browser.takeArc): each space a
-// space here, its pins that space's, the Essentials the pins every space
-// shares, folders kept as folders where pinned rows can hold them.
+// space here, its pins that space's, the Essentials the pins of the spaces
+// Zen shows them in, folders kept as folders where pinned rows can hold them.
 //
 // Zen has kept them three ways over its life, and each is read:
 //
@@ -113,12 +113,13 @@ enum Zen {
 
     /// One profile's, the newest way Zen has kept them first.
     static func sidebar(inProfile folder: URL) -> ArcSidebar? {
+        let separate = separatesEssentials(inProfile: folder)
         // Since window sync: the file, else its newest good copy.
         for file in sessionFiles(inProfile: folder) {
-            if let top = MozLz4.json(file, inside: folder), let found = parse(top), !found.spaces.isEmpty { return found }
+            if let top = MozLz4.json(file, inside: folder), let found = parse(top, separate: separate), !found.spaces.isEmpty { return found }
         }
         // Before it: the tables in places.sqlite.
-        if let found = fromPlaces(folder.appendingPathComponent("places.sqlite")), !found.spaces.isEmpty { return found }
+        if let found = fromPlaces(folder.appendingPathComponent("places.sqlite"), separate: separate), !found.spaces.isEmpty { return found }
         // Before those: the session store's window, and zen-workspaces.json.
         if let window = MozillaSession.window(in: folder) {
             var top = window
@@ -127,7 +128,7 @@ enum Zen {
                let old = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
                 top["spaces"] = old["workspaces"]
             }
-            if let found = parse(top), !found.spaces.isEmpty { return found }
+            if let found = parse(top, separate: separate), !found.spaces.isEmpty { return found }
         }
         return nil
     }
@@ -137,14 +138,16 @@ enum Zen {
     /// Zen's sidebar object — or a session window, which has the same
     /// fields: spaces, tabs (each pinned tab with the space it is in), and
     /// folders (a folder with the one it is in).
-    static func parse(_ top: [String: Any]) -> ArcSidebar? {
+    static func parse(_ top: [String: Any], separate: Bool = true) -> ArcSidebar? {
         let rawSpaces = (top["spaces"] as? [Any] ?? []).compactMap { $0 as? [String: Any] }
         guard !rawSpaces.isEmpty else { return nil }
         var order: [String] = []
         var spaces: [String: ArcSidebar.Space] = [:]
+        var containers: [String: Int] = [:]
         for raw in rawSpaces.prefix(200) {
             guard let id = raw["uuid"] as? String, spaces[id] == nil else { continue }
             order.append(id)
+            containers[id] = number(raw["containerTabId"])
             spaces[id] = space(name: raw["name"] as? String, icon: raw["icon"] as? String, theme: raw["theme"] as? [String: Any])
         }
         guard let first = order.first else { return nil }
@@ -157,7 +160,7 @@ enum Zen {
         }
 
         var tree = Tree()
-        var essentials: [ArcSidebar.Item] = []
+        var essentials: [Essential] = []
         for case let tab as [String: Any] in (top["tabs"] as? [Any]) ?? [] {
             let essential = truthy(tab["zenEssential"])
             guard tab["pinned"] as? Bool == true || essential,
@@ -165,14 +168,14 @@ enum Zen {
                   (tab["zenLiveFolderItemId"] as? String).map({ $0.isEmpty }) ?? true,
                   let item = pinnedItem(tab)
             else { continue }
+            let workspace = (tab["zenWorkspace"] as? String) ?? ((tab["attributes"] as? [String: Any])?["zen-workspace-id"] as? String)
             if essential {
-                if !essentials.contains(where: { $0.url == item.url }) && tree.count < 5000 {
-                    essentials.append(item)
+                if tree.count < 5000 {
+                    essentials.append(.init(item: item, container: number(tab["userContextId"]), space: workspace))
                     tree.count += 1
                 }
                 continue
             }
-            let workspace = (tab["zenWorkspace"] as? String) ?? ((tab["attributes"] as? [String: Any])?["zen-workspace-id"] as? String)
             let space = workspace.flatMap { spaces[$0] != nil ? $0 : nil } ?? first
             // The folder it is in, and the ones around that: a split view
             // inside a folder is the folder's, a live folder isn't brought.
@@ -187,10 +190,61 @@ enum Zen {
             guard !live else { continue }
             tree.place(.item(item), in: chain, space: space, names: folders.mapValues { $0.name })
         }
-        return ArcSidebar(favorites: essentials, favoritesByProfile: ["Default": essentials],
+        let all = once(essentials.map(\.item))
+        let own = separate ? share(essentials, among: order, containers: containers) : [:]
+        return ArcSidebar(favorites: all, favoritesByProfile: ["Default": all],
                           spaces: order.compactMap { id in
-                              spaces[id].map { var space = $0; space.pinned = tree.nodes(in: id); return space }
+                              spaces[id].map {
+                                  var space = $0
+                                  space.pinned = tree.nodes(in: id)
+                                  if separate { space.favorites = own[id] ?? [] }
+                                  return space
+                              }
                           })
+    }
+
+    // MARK: - which space an Essential is above
+
+    /// An Essential, with the container it is signed in with and the space
+    /// it was last in.
+    private struct Essential {
+        var item: ArcSidebar.Item
+        var container: Int
+        var space: String?
+    }
+
+    /// The Essentials above each space, by Zen's own rule: a space with a
+    /// container shows that container's, one without shows those no space's
+    /// container claims. One no space would show goes to the space it was
+    /// in, or to every one, rather than nowhere.
+    private static func share(_ essentials: [Essential], among order: [String], containers: [String: Int]) -> [String: [ArcSidebar.Item]] {
+        let claimed = Set(containers.values).subtracting([0])
+        var out: [String: [ArcSidebar.Item]] = [:]
+        for essential in essentials {
+            let container = claimed.contains(essential.container) ? essential.container : 0
+            var homes = order.filter { containers[$0] ?? 0 == container }
+            if homes.isEmpty { homes = essential.space.flatMap { order.contains($0) ? [$0] : nil } ?? order }
+            for id in homes { out[id, default: []].append(essential.item) }
+        }
+        return out.mapValues(once)
+    }
+
+    /// Each address once, where it first comes.
+    private static func once(_ items: [ArcSidebar.Item]) -> [ArcSidebar.Item] {
+        var seen = Set<URL>()
+        return items.filter { seen.insert($0.url).inserted }
+    }
+
+    private static func number(_ value: Any?) -> Int { (value as? NSNumber)?.intValue ?? 0 }
+
+    /// Whether Zen keeps Essentials apart by container, as it does unless
+    /// turned off: prefs.js only names a setting that was changed. The
+    /// second name is the one it had before.
+    static func separatesEssentials(inProfile folder: URL) -> Bool {
+        guard let data = try? ImportRead.data(folder.appendingPathComponent("prefs.js"), inside: folder) else { return true }
+        let prefs = String(decoding: data, as: UTF8.self)
+        return !["separate-essentials", "container-specific-essentials-enabled"]
+            .contains { prefs.contains("user_pref(\"zen.workspaces.\($0)\", false);") }
     }
 
     private struct Folder {
@@ -330,7 +384,7 @@ enum Zen {
 
     /// zen_workspaces and zen_pins, as Zen 1.x kept them until December
     /// 2025. Columns are read by name: they came one release at a time.
-    static func fromPlaces(_ file: URL) -> ArcSidebar? {
+    static func fromPlaces(_ file: URL, separate: Bool = true) -> ArcSidebar? {
         guard FileManager.default.fileExists(atPath: file.path), let copy = try? Snapshot(of: file) else { return nil }
         var db: OpaquePointer?
         guard sqlite3_open_v2(copy.file.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
@@ -364,9 +418,11 @@ enum Zen {
         guard !rawSpaces.isEmpty else { return nil }
         var order: [String] = []
         var spaces: [String: ArcSidebar.Space] = [:]
+        var containers: [String: Int] = [:]
         for raw in rawSpaces.prefix(200) {
             guard let id = raw["uuid"] as? String, spaces[id] == nil else { continue }
             order.append(id)
+            containers[id] = number(raw["container_id"])
             var theme: [String: Any]?
             if let colours = (raw["theme_colors"] as? String).flatMap({ $0.data(using: .utf8) })
                 .flatMap({ try? JSONSerialization.jsonObject(with: $0) }) {
@@ -387,13 +443,13 @@ enum Zen {
             if let parent = pin["folder_parent_uuid"] as? String { parents[id] = parent }
         }
         var tree = Tree()
-        var essentials: [ArcSidebar.Item] = []
+        var essentials: [Essential] = []
         for pin in pins where (pin["is_group"] as? Int ?? 0) == 0 {
             guard let url = Arc.page(pin["url"] as? String) else { continue }
             let item = ArcSidebar.Item(title: Arc.named(pin["title"] as? String) ?? url.host() ?? url.absoluteString, url: url)
             if (pin["is_essential"] as? Int ?? 0) != 0 {
-                if !essentials.contains(where: { $0.url == url }) && tree.count < 5000 {
-                    essentials.append(item)
+                if tree.count < 5000 {
+                    essentials.append(.init(item: item, container: number(pin["container_id"]), space: pin["workspace_uuid"] as? String))
                     tree.count += 1
                 }
                 continue
@@ -407,9 +463,16 @@ enum Zen {
             }
             tree.place(.item(item), in: chain, space: space, names: names)
         }
-        return ArcSidebar(favorites: essentials, favoritesByProfile: ["Default": essentials],
+        let all = once(essentials.map(\.item))
+        let own = separate ? share(essentials, among: order, containers: containers) : [:]
+        return ArcSidebar(favorites: all, favoritesByProfile: ["Default": all],
                           spaces: order.compactMap { id in
-                              spaces[id].map { var space = $0; space.pinned = tree.nodes(in: id); return space }
+                              spaces[id].map {
+                                  var space = $0
+                                  space.pinned = tree.nodes(in: id)
+                                  if separate { space.favorites = own[id] ?? [] }
+                                  return space
+                              }
                           })
     }
 }
